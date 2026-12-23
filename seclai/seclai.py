@@ -66,6 +66,8 @@ from typing import (
     cast,
     overload,
 )
+from urllib.parse import quote
+from uuid import UUID
 
 import httpx
 
@@ -77,6 +79,16 @@ from seclai._generated.models.accepted_attachments_response import (
 from seclai._generated.models.agent_run_list_response import AgentRunListResponse
 from seclai._generated.models.agent_run_request import AgentRunRequest
 from seclai._generated.models.agent_run_response import AgentRunResponse
+from seclai._generated.models.agent_version_ledger_response import (
+    AgentVersionLedgerResponse,
+)
+from seclai._generated.models.agent_version_list_response import (
+    AgentVersionListResponse,
+)
+from seclai._generated.models.agent_version_promote_response import (
+    AgentVersionPromoteResponse,
+)
+from seclai._generated.models.agent_version_tag_response import AgentVersionTagResponse
 from seclai._generated.models.content_attachment_detail_response import (
     ContentAttachmentDetailResponse,
 )
@@ -98,6 +110,9 @@ from seclai._generated.models.knowledge_base_metadata_key_stats import (
 from seclai._generated.models.metadata_key_declaration import MetadataKeyDeclaration
 from seclai._generated.models.metadata_keys_response import MetadataKeysResponse
 from seclai._generated.models.source_list_response import SourceListResponse
+from seclai._generated.models.version_tag_name_list_response import (
+    VersionTagNameListResponse,
+)
 from seclai._generated.types import UNSET, Unset
 from seclai._generated.types import Response as OpenAPIResponse
 from seclai.auth import (
@@ -142,6 +157,10 @@ class AgentRunStreamRequest(TypedDict):
     input_upload_id: NotRequired[str | None]
     input_upload_ids: NotRequired[list[str] | None]
     replay_of_run_id: NotRequired[str | None]
+    #: The version of the agent to run instead of the live one: a version ID, a
+    #: version tag, ``latest``, or ``live``. Anything but ``live`` requires a
+    #: plan with agent versioning. Pass a ``UUID`` from a response as ``str()``.
+    version_id: NotRequired[str | None]
 
 
 #: Default API base URL. Override via the ``SECLAI_API_URL`` environment variable.
@@ -712,6 +731,34 @@ def _byte_range_headers(
             f"range_end ({end}) must not be less than range_start ({start})"
         )
     return {"Range": f"bytes={start}-{end}"}
+
+
+def _path_segment(name: str) -> str:
+    """Escape a caller-chosen name so it stays one segment of a request path.
+
+    Raises `ValueError` for ``..``, which httpx resolves into a request for the
+    parent resource, and for ``.`` and a blank name, which address the collection.
+    """
+    if name.strip() in ("", ".", ".."):
+        raise ValueError(f"Not usable as a path segment: {name!r}.")
+    return quote(name, safe="")
+
+
+def _id_text(value: str | UUID | None) -> str | None:
+    """A version ID as text: generated models hold some as ``UUID``."""
+    return None if value is None else str(value)
+
+
+def _version_options(
+    *, auto_promote: bool | None, expected_change_id: str | UUID | None
+) -> dict[str, Any]:
+    """The version fields of a trigger-settings body, without the unset ones."""
+    return _strip_none(
+        {
+            "auto_promote": auto_promote,
+            "expected_change_id": _id_text(expected_change_id),
+        }
+    )
 
 
 def _strip_none(params: dict[str, Any]) -> dict[str, Any]:
@@ -1811,7 +1858,12 @@ class Seclai(_SeclaiBase):
         return wait.finish(raise_on_incomplete=raise_on_incomplete)
 
     def list_agent_runs(
-        self, agent_id: str, *, page: int = 1, limit: int = 50
+        self,
+        agent_id: str,
+        *,
+        page: int = 1,
+        limit: int = 50,
+        version_id: str | UUID | None = None,
     ) -> AgentRunListResponse:
         """List agent runs.
 
@@ -1821,6 +1873,8 @@ class Seclai(_SeclaiBase):
             agent_id: Agent identifier.
             page: Page number (1-indexed).
             limit: Items per page.
+            version_id: Only runs that started on this version of the agent (a
+                version ID, not a tag).
 
         Returns:
             A paginated list of runs.
@@ -1839,6 +1893,8 @@ class Seclai(_SeclaiBase):
             client=self._generated,
             page=page,
             limit=limit,
+            # Sent as given, so the API answers a malformed ID, as it does elsewhere.
+            version_id=cast(UUID | None, _id_text(version_id)),
         )
         self._raise_for_openapi_response(
             method="GET",
@@ -2833,7 +2889,14 @@ class Seclai(_SeclaiBase):
 
         Args:
             agent_id: Agent identifier.
-            body: Fields to update.
+            body: Fields to update. Changing the workflow (``agent_definition``)
+                or the ``prompt_model_auto_upgrade_strategy`` and
+                ``prompt_model_auto_rollback_*`` settings saves a version.
+                ``auto_promote: False`` keeps that version from going live; it
+                requires a plan with agent versioning and
+                ``expected_change_id``, the latest version the change is based
+                on (as ``str``). The name, description and run limits belong to
+                no version and take effect at once either way.
 
         Returns:
             The updated agent.
@@ -2937,17 +3000,30 @@ class Seclai(_SeclaiBase):
 
     # ── Agent Definitions ─────────────────────────────────────────────────────
 
-    def get_agent_definition(self, agent_id: str) -> dict[str, Any]:
+    def get_agent_definition(
+        self, agent_id: str, *, version_id: str | UUID | None = None
+    ) -> dict[str, Any]:
         """Get the step definition for an agent.
 
         Args:
             agent_id: Agent identifier.
+            version_id: The version to read instead of the latest: a version ID,
+                a version tag, ``live`` or ``latest``. Anything but ``live``
+                requires a plan with agent versioning.
 
         Returns:
-            The agent's step definition.
+            The agent's step definition. ``change_id`` is the version returned,
+            ``latest_change_id`` the newest one, which
+            :meth:`update_agent_definition` takes as ``expected_change_id``, and
+            ``live_change_id`` the one that runs when a caller names none.
         """
         return cast(
-            dict[str, Any], self.request("GET", f"/agents/{agent_id}/definition")
+            dict[str, Any],
+            self.request(
+                "GET",
+                f"/agents/{agent_id}/definition",
+                params=_strip_none({"version_id": _id_text(version_id)}),
+            ),
         )
 
     def update_agent_definition(
@@ -2957,7 +3033,12 @@ class Seclai(_SeclaiBase):
 
         Args:
             agent_id: Agent identifier.
-            body: New definition payload (must include ``change_id`` for optimistic locking).
+            body: ``definition``, the new definition, and ``expected_change_id``,
+                the ``latest_change_id`` from :meth:`get_agent_definition`; the
+                API answers 409 when a newer version was saved since, including
+                one that changed only a trigger's settings. Set
+                ``auto_promote`` to ``False`` to save the version without making
+                it live, which requires a plan with agent versioning.
 
         Returns:
             The updated agent definition.
@@ -2971,13 +3052,191 @@ class Seclai(_SeclaiBase):
             ),
         )
 
+    # ── Agent Versions ────────────────────────────────────────────────────────
+
+    def list_agent_versions(
+        self, agent_id: str, *, page: int = 1, limit: int = 20
+    ) -> AgentVersionListResponse:
+        """List an agent's versions, newest first.
+
+        A save of the steps, the trigger settings a run reads or the model
+        upgrade and rollback settings makes a version.
+
+        Args:
+            agent_id: Agent identifier.
+            page: Page number (1-indexed).
+            limit: Items per page (at most 100).
+
+        Returns:
+            The page of versions under ``data``, each with ``is_live``,
+            ``is_latest`` and its ``tags``, and ``live_promotion``, how the live
+            version went live.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent.
+            SeclaiError: If the response body does not decode as the model.
+        """
+        payload = self.request(
+            "GET",
+            f"/agents/{agent_id}/versions",
+            params={"page": page, "limit": limit},
+        )
+        return _parse_model(payload, AgentVersionListResponse)
+
+    def list_agent_version_history(
+        self, agent_id: str, *, page: int = 1, limit: int = 20
+    ) -> AgentVersionLedgerResponse:
+        """List the moves of an agent's live version and version tags, newest first.
+
+        Args:
+            agent_id: Agent identifier.
+            page: Page number (1-indexed).
+            limit: Items per page (at most 100).
+
+        Returns:
+            The page of moves under ``data``. An entry's ``tag`` is ``None`` when
+            the live version moved.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent.
+            SeclaiError: If the response body does not decode as the model.
+        """
+        payload = self.request(
+            "GET",
+            f"/agents/{agent_id}/version-history",
+            params={"page": page, "limit": limit},
+        )
+        return _parse_model(payload, AgentVersionLedgerResponse)
+
+    def promote_agent_version(
+        self, agent_id: str, version_id: str | UUID
+    ) -> AgentVersionPromoteResponse:
+        """Make a version of an agent live.
+
+        Every run that names no version then runs it. Runs already in flight
+        keep their version.
+
+        Args:
+            agent_id: Agent identifier.
+            version_id: The version to promote (a version ID, not a tag).
+
+        Returns:
+            ``live_version_id``, ``latest_version_id``, and ``warnings`` listing
+            what the version leaves uncovered or broken, for which a promotion
+            is never refused.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent or version.
+            SeclaiError: If the response body does not decode as the model.
+        """
+        payload = self.request(
+            "POST", f"/agents/{agent_id}/versions/{version_id}/promote"
+        )
+        return _parse_model(payload, AgentVersionPromoteResponse)
+
+    def set_agent_version_tag(
+        self, agent_id: str, tag: str, version_id: str | UUID
+    ) -> AgentVersionTagResponse:
+        """Put a version tag on a version of an agent.
+
+        A tag on another version of the agent moves. Callers that run the agent
+        by the tag then run this version; the live version does not change.
+
+        Args:
+            agent_id: Agent identifier.
+            tag: 1-64 letters, digits, ``.``, ``_`` and ``-``, starting with a
+                letter or digit; the API lowercases it. ``live``, ``latest`` and
+                version IDs are refused.
+            version_id: The version to put the tag on.
+
+        Returns:
+            The ``tag``, its ``version_id`` and ``previous_version_id``, and
+            ``warnings`` listing what runs by the tag would find broken.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent or version.
+            SeclaiError: If the response body does not decode as the model.
+            ValueError: If ``tag`` is blank, ``.`` or ``..``; no request is sent.
+        """
+        payload = self.request(
+            "PUT",
+            f"/agents/{agent_id}/version-tags/{_path_segment(tag)}",
+            json={"version_id": _id_text(version_id)},
+        )
+        return _parse_model(payload, AgentVersionTagResponse)
+
+    def remove_agent_version_tag(
+        self, agent_id: str, tag: str
+    ) -> AgentVersionTagResponse:
+        """Remove a version tag from an agent.
+
+        A run or ``call_agent`` step naming the tag is then refused as not found.
+
+        Args:
+            agent_id: Agent identifier.
+            tag: The version tag, in any case.
+
+        Returns:
+            The ``tag`` with ``version_id`` ``None`` and ``previous_version_id``
+            the version it was on. ``warnings`` lists agents whose
+            ``call_agent`` steps name it.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent or tag.
+            SeclaiError: If the response body does not decode as the model.
+            ValueError: If ``tag`` is blank, ``.`` or ``..``; no request is sent.
+        """
+        payload = self.request(
+            "DELETE",
+            f"/agents/{agent_id}/version-tags/{_path_segment(tag)}",
+        )
+        return _parse_model(payload, AgentVersionTagResponse)
+
+    def list_version_tag_names(
+        self, *, page: int = 1, limit: int = 50
+    ) -> VersionTagNameListResponse:
+        """List the version tag names used on the account's agents.
+
+        ``live`` and ``latest`` are not listed: every agent has them.
+
+        Args:
+            page: Page number (1-indexed).
+            limit: Items per page (at most 100).
+
+        Returns:
+            The page of names under ``data``, by name.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning.
+            SeclaiError: If the response body does not decode as the model.
+        """
+        payload = self.request(
+            "GET",
+            "/agents/version-tags",
+            params={"page": page, "limit": limit},
+        )
+        return _parse_model(payload, VersionTagNameListResponse)
+
     # ── Agent Runs (additional) ───────────────────────────────────────────────
 
     def search_agent_runs(self, body: dict[str, Any]) -> dict[str, Any]:
         """Search agent runs across agents.
 
         Args:
-            body: Search request with query filters.
+            body: Search request with query filters. ``version_id`` keeps only runs
+                that started on that version (a version ID as ``str``, not a tag).
 
         Returns:
             Search results with matching runs.
@@ -2997,7 +3256,9 @@ class Seclai(_SeclaiBase):
         ``cancelled``, or ``failed`` with ``Seclai-Version`` before 2026-11-08.
         Cancelling a run started by another agent's ``call_agent`` step that
         is still waiting for it ends the outermost such calling run, and every
-        run below it that has not reported its result.
+        run below it that has not reported its result. A key bound to a user who
+        is not an owner or administrator cancels only runs that user started;
+        any other is refused with 403.
 
         Hits the same endpoint as :meth:`delete_agent_run`. Both surface a 422
         as :class:`SeclaiAPIValidationError`.
@@ -3419,6 +3680,7 @@ class Seclai(_SeclaiBase):
         flagged_only: bool | None = None,
         time_from: str | None = None,
         time_to: str | None = None,
+        version_id: str | UUID | None = None,
     ) -> dict[str, Any]:
         """List evaluation results for criteria.
 
@@ -3430,6 +3692,8 @@ class Seclai(_SeclaiBase):
             flagged_only: Only flagged results.
             time_from: Only results at or after this time (ISO 8601).
             time_to: Only results at or before this time (ISO 8601).
+            version_id: Only results from runs that started on this version of the
+                agent (a version ID, not a tag).
 
         Returns:
             The page of results under ``data`` with ``total``, ``page`` and
@@ -3449,6 +3713,7 @@ class Seclai(_SeclaiBase):
                         "flagged_only": flagged_only,
                         "time_from": time_from,
                         "time_to": time_to,
+                        "version_id": _id_text(version_id),
                     }
                 ),
             ),
@@ -3545,6 +3810,7 @@ class Seclai(_SeclaiBase):
         flagged_only: bool | None = None,
         time_from: str | None = None,
         time_to: str | None = None,
+        version_id: str | UUID | None = None,
     ) -> dict[str, Any]:
         """List all evaluation results for an agent.
 
@@ -3557,6 +3823,8 @@ class Seclai(_SeclaiBase):
             flagged_only: Only flagged results.
             time_from: Only results at or after this time (ISO 8601).
             time_to: Only results at or before this time (ISO 8601).
+            version_id: Only results from runs that started on this version of the
+                agent (a version ID, not a tag).
 
         Returns:
             The page of results with their criteria under ``data`` with ``total``,
@@ -3577,6 +3845,7 @@ class Seclai(_SeclaiBase):
                         "flagged_only": flagged_only,
                         "time_from": time_from,
                         "time_to": time_to,
+                        "version_id": _id_text(version_id),
                     }
                 ),
             ),
@@ -3640,6 +3909,7 @@ class Seclai(_SeclaiBase):
         step: str | None = None,
         time_from: str | None = None,
         time_to: str | None = None,
+        version_id: str | UUID | None = None,
     ) -> dict[str, Any]:
         """List evaluation run summaries for an agent.
 
@@ -3651,6 +3921,8 @@ class Seclai(_SeclaiBase):
             step: Only runs for this agent step.
             time_from: Only runs at or after this time (ISO 8601).
             time_to: Only runs at or before this time (ISO 8601).
+            version_id: Only evaluation runs from runs that started on this version of the
+                agent (a version ID, not a tag).
 
         Returns:
             The page of run summaries under ``data`` with ``total``, ``page`` and
@@ -3670,6 +3942,7 @@ class Seclai(_SeclaiBase):
                         "step": step,
                         "time_from": time_from,
                         "time_to": time_to,
+                        "version_id": _id_text(version_id),
                     }
                 ),
             ),
@@ -3697,7 +3970,9 @@ class Seclai(_SeclaiBase):
             start_date: First day to report (YYYY-MM-DD). When given it
                 overrides ``days``, and the range runs to ``end_date`` or today.
             end_date: Last day to report (YYYY-MM-DD). Ignored without
-                ``start_date``.
+                ``start_date``. From ``2026-12-04`` a range that ends before it
+                starts, an omitted ``end_date`` being today (UTC), is a 400;
+                earlier versions return an all-zero summary.
 
         Returns:
             Summary of automated evaluation results — for ``agent_id`` when the
@@ -3950,6 +4225,13 @@ class Seclai(_SeclaiBase):
                 Deprecated: ``input``, the trigger's input template; the API
                 ignores it. A body that still sets it is sent as given, so
                 existing callers keep working.
+                Changing ``form``, ``visibility``, ``include_invoker_email`` or
+                ``notify_failure_after_answer`` saves a version of the agent.
+                ``auto_promote: False`` keeps that version from going live; it
+                requires a plan with agent versioning and
+                ``expected_change_id``, the latest version the change is based
+                on (as ``str``). The other fields belong to no version and take
+                effect at once either way.
 
         Returns:
             The trigger's Slack config, with ``missing_scopes`` listing what the
@@ -3971,6 +4253,9 @@ class Seclai(_SeclaiBase):
         accepted_attachments: (
             Sequence[AcceptedAttachmentSlot | Mapping[str, Any]] | None
         ),
+        *,
+        auto_promote: bool | None = None,
+        expected_change_id: str | UUID | None = None,
     ) -> AcceptedAttachmentsResponse:
         """Declare the input attachments a trigger accepts.
 
@@ -3988,6 +4273,14 @@ class Seclai(_SeclaiBase):
                 and ``max``, as dicts or as the ``AcceptedAttachmentSlot``
                 models a response returns. ``None`` accepts any files, as one
                 attachment named ``files``, and is sent as ``null``.
+            auto_promote: ``False`` saves the change as the latest version
+                without making it live, which requires a plan with agent
+                versioning and ``expected_change_id``. Unset, the API makes the
+                saved version live.
+            expected_change_id: The latest version this change is based on; the
+                API answers 409 when a newer one exists. Unset, the change is
+                made to the live version and made live. A response's
+                ``change_id`` can be passed as it is.
 
         Returns:
             The trigger's ``accepted_attachments`` with its ``agent_id`` and
@@ -4010,7 +4303,10 @@ class Seclai(_SeclaiBase):
                     )
                     for slot in accepted_attachments
                 ]
-            )
+            ),
+            **_version_options(
+                auto_promote=auto_promote, expected_change_id=expected_change_id
+            ),
         }
         payload = self.request(
             "PUT",
@@ -4057,6 +4353,9 @@ class Seclai(_SeclaiBase):
         agent_id: str,
         trigger_id: str,
         metadata_keys: Sequence[MetadataKeyDeclaration | Mapping[str, Any]],
+        *,
+        auto_promote: bool | None = None,
+        expected_change_id: str | UUID | None = None,
     ) -> MetadataKeysResponse:
         """Declare the run metadata keys a trigger accepts.
 
@@ -4073,6 +4372,14 @@ class Seclai(_SeclaiBase):
                 models :meth:`get_metadata_keys` returns, so its
                 ``metadata_keys`` can be edited and sent back. ``[]`` declares
                 none.
+            auto_promote: ``False`` saves the change as the latest version
+                without making it live, which requires a plan with agent
+                versioning and ``expected_change_id``. Unset, the API makes the
+                saved version live.
+            expected_change_id: The latest version this change is based on; the
+                API answers 409 when a newer one exists. Unset, the change is
+                made to the live version and made live. A response's
+                ``change_id`` can be passed as it is.
 
         Returns:
             The new declaration, as :meth:`get_metadata_keys` returns it.
@@ -4090,7 +4397,10 @@ class Seclai(_SeclaiBase):
             "metadata_keys": [
                 key.to_dict() if isinstance(key, MetadataKeyDeclaration) else dict(key)
                 for key in metadata_keys
-            ]
+            ],
+            **_version_options(
+                auto_promote=auto_promote, expected_change_id=expected_change_id
+            ),
         }
         payload = self.request(
             "PUT",
@@ -5323,6 +5633,7 @@ class Seclai(_SeclaiBase):
         source_connection_id: str | None = None,
         time_from: str | None = None,
         time_to: str | None = None,
+        version_id: str | UUID | None = None,
     ) -> JSONValue:
         """List alerts.
 
@@ -5338,6 +5649,11 @@ class Seclai(_SeclaiBase):
             source_connection_id: Only alerts for this source.
             time_from: Only alerts at or after this time (ISO 8601).
             time_to: Only alerts at or before this time (ISO 8601).
+            version_id: Only alerts about one run that started on this agent
+                version (a version ID, not a tag), and consecutive-failure,
+                error-rate and run-burst alerts that count only its runs. Some
+                of the latter were not emailed and are missing from the
+                unfiltered list.
 
         Returns:
             Paginated list of alerts.
@@ -5354,6 +5670,7 @@ class Seclai(_SeclaiBase):
                     "source_connection_id": source_connection_id,
                     "time_from": time_from,
                     "time_to": time_to,
+                    "version_id": _id_text(version_id),
                 }
             ),
         )
@@ -5813,6 +6130,13 @@ class Seclai(_SeclaiBase):
 
         Returns:
             Created experiment details.
+
+        Raises:
+            SeclaiAPIStatusError: With status 429 and error code
+                ``experiment_limit_reached`` when 10 experiments (3 on a
+                trial) are already pending or running across the account and the
+                organizations it pays for, or with another non-success status
+                code.
         """
         return self.request("POST", "/models/playground/experiments", json=body)
 
@@ -6913,7 +7237,12 @@ class AsyncSeclai(_SeclaiBase):
         return wait.finish(raise_on_incomplete=raise_on_incomplete)
 
     async def list_agent_runs(
-        self, agent_id: str, *, page: int = 1, limit: int = 50
+        self,
+        agent_id: str,
+        *,
+        page: int = 1,
+        limit: int = 50,
+        version_id: str | UUID | None = None,
     ) -> AgentRunListResponse:
         """List agent runs.
 
@@ -6923,6 +7252,8 @@ class AsyncSeclai(_SeclaiBase):
             agent_id: Agent identifier.
             page: Page number (1-indexed).
             limit: Items per page.
+            version_id: Only runs that started on this version of the agent (a
+                version ID, not a tag).
 
         Returns:
             A paginated list of runs.
@@ -6941,6 +7272,8 @@ class AsyncSeclai(_SeclaiBase):
             client=self._generated,
             page=page,
             limit=limit,
+            # Sent as given, so the API answers a malformed ID, as it does elsewhere.
+            version_id=cast(UUID | None, _id_text(version_id)),
         )
         self._raise_for_openapi_response(
             method="GET",
@@ -7937,7 +8270,14 @@ class AsyncSeclai(_SeclaiBase):
 
         Args:
             agent_id: Agent identifier.
-            body: Fields to update.
+            body: Fields to update. Changing the workflow (``agent_definition``)
+                or the ``prompt_model_auto_upgrade_strategy`` and
+                ``prompt_model_auto_rollback_*`` settings saves a version.
+                ``auto_promote: False`` keeps that version from going live; it
+                requires a plan with agent versioning and
+                ``expected_change_id``, the latest version the change is based
+                on (as ``str``). The name, description and run limits belong to
+                no version and take effect at once either way.
 
         Returns:
             The updated agent.
@@ -8049,17 +8389,30 @@ class AsyncSeclai(_SeclaiBase):
 
     # ── Agent Definitions ─────────────────────────────────────────────────────
 
-    async def get_agent_definition(self, agent_id: str) -> dict[str, Any]:
+    async def get_agent_definition(
+        self, agent_id: str, *, version_id: str | UUID | None = None
+    ) -> dict[str, Any]:
         """Get the step definition for an agent.
 
         Args:
             agent_id: Agent identifier.
+            version_id: The version to read instead of the latest: a version ID,
+                a version tag, ``live`` or ``latest``. Anything but ``live``
+                requires a plan with agent versioning.
 
         Returns:
-            The agent's step definition.
+            The agent's step definition. ``change_id`` is the version returned,
+            ``latest_change_id`` the newest one, which
+            :meth:`update_agent_definition` takes as ``expected_change_id``, and
+            ``live_change_id`` the one that runs when a caller names none.
         """
         return cast(
-            dict[str, Any], await self.request("GET", f"/agents/{agent_id}/definition")
+            dict[str, Any],
+            await self.request(
+                "GET",
+                f"/agents/{agent_id}/definition",
+                params=_strip_none({"version_id": _id_text(version_id)}),
+            ),
         )
 
     async def update_agent_definition(
@@ -8069,7 +8422,12 @@ class AsyncSeclai(_SeclaiBase):
 
         Args:
             agent_id: Agent identifier.
-            body: New definition payload (must include ``change_id`` for optimistic locking).
+            body: ``definition``, the new definition, and ``expected_change_id``,
+                the ``latest_change_id`` from :meth:`get_agent_definition`; the
+                API answers 409 when a newer version was saved since, including
+                one that changed only a trigger's settings. Set
+                ``auto_promote`` to ``False`` to save the version without making
+                it live, which requires a plan with agent versioning.
 
         Returns:
             The updated agent definition.
@@ -8083,13 +8441,191 @@ class AsyncSeclai(_SeclaiBase):
             ),
         )
 
+    # ── Agent Versions ────────────────────────────────────────────────────────
+
+    async def list_agent_versions(
+        self, agent_id: str, *, page: int = 1, limit: int = 20
+    ) -> AgentVersionListResponse:
+        """List an agent's versions, newest first.
+
+        A save of the steps, the trigger settings a run reads or the model
+        upgrade and rollback settings makes a version.
+
+        Args:
+            agent_id: Agent identifier.
+            page: Page number (1-indexed).
+            limit: Items per page (at most 100).
+
+        Returns:
+            The page of versions under ``data``, each with ``is_live``,
+            ``is_latest`` and its ``tags``, and ``live_promotion``, how the live
+            version went live.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent.
+            SeclaiError: If the response body does not decode as the model.
+        """
+        payload = await self.request(
+            "GET",
+            f"/agents/{agent_id}/versions",
+            params={"page": page, "limit": limit},
+        )
+        return _parse_model(payload, AgentVersionListResponse)
+
+    async def list_agent_version_history(
+        self, agent_id: str, *, page: int = 1, limit: int = 20
+    ) -> AgentVersionLedgerResponse:
+        """List the moves of an agent's live version and version tags, newest first.
+
+        Args:
+            agent_id: Agent identifier.
+            page: Page number (1-indexed).
+            limit: Items per page (at most 100).
+
+        Returns:
+            The page of moves under ``data``. An entry's ``tag`` is ``None`` when
+            the live version moved.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent.
+            SeclaiError: If the response body does not decode as the model.
+        """
+        payload = await self.request(
+            "GET",
+            f"/agents/{agent_id}/version-history",
+            params={"page": page, "limit": limit},
+        )
+        return _parse_model(payload, AgentVersionLedgerResponse)
+
+    async def promote_agent_version(
+        self, agent_id: str, version_id: str | UUID
+    ) -> AgentVersionPromoteResponse:
+        """Make a version of an agent live.
+
+        Every run that names no version then runs it. Runs already in flight
+        keep their version.
+
+        Args:
+            agent_id: Agent identifier.
+            version_id: The version to promote (a version ID, not a tag).
+
+        Returns:
+            ``live_version_id``, ``latest_version_id``, and ``warnings`` listing
+            what the version leaves uncovered or broken, for which a promotion
+            is never refused.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent or version.
+            SeclaiError: If the response body does not decode as the model.
+        """
+        payload = await self.request(
+            "POST", f"/agents/{agent_id}/versions/{version_id}/promote"
+        )
+        return _parse_model(payload, AgentVersionPromoteResponse)
+
+    async def set_agent_version_tag(
+        self, agent_id: str, tag: str, version_id: str | UUID
+    ) -> AgentVersionTagResponse:
+        """Put a version tag on a version of an agent.
+
+        A tag on another version of the agent moves. Callers that run the agent
+        by the tag then run this version; the live version does not change.
+
+        Args:
+            agent_id: Agent identifier.
+            tag: 1-64 letters, digits, ``.``, ``_`` and ``-``, starting with a
+                letter or digit; the API lowercases it. ``live``, ``latest`` and
+                version IDs are refused.
+            version_id: The version to put the tag on.
+
+        Returns:
+            The ``tag``, its ``version_id`` and ``previous_version_id``, and
+            ``warnings`` listing what runs by the tag would find broken.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent or version.
+            SeclaiError: If the response body does not decode as the model.
+            ValueError: If ``tag`` is blank, ``.`` or ``..``; no request is sent.
+        """
+        payload = await self.request(
+            "PUT",
+            f"/agents/{agent_id}/version-tags/{_path_segment(tag)}",
+            json={"version_id": _id_text(version_id)},
+        )
+        return _parse_model(payload, AgentVersionTagResponse)
+
+    async def remove_agent_version_tag(
+        self, agent_id: str, tag: str
+    ) -> AgentVersionTagResponse:
+        """Remove a version tag from an agent.
+
+        A run or ``call_agent`` step naming the tag is then refused as not found.
+
+        Args:
+            agent_id: Agent identifier.
+            tag: The version tag, in any case.
+
+        Returns:
+            The ``tag`` with ``version_id`` ``None`` and ``previous_version_id``
+            the version it was on. ``warnings`` lists agents whose
+            ``call_agent`` steps name it.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning, 404 for an unknown agent or tag.
+            SeclaiError: If the response body does not decode as the model.
+            ValueError: If ``tag`` is blank, ``.`` or ``..``; no request is sent.
+        """
+        payload = await self.request(
+            "DELETE",
+            f"/agents/{agent_id}/version-tags/{_path_segment(tag)}",
+        )
+        return _parse_model(payload, AgentVersionTagResponse)
+
+    async def list_version_tag_names(
+        self, *, page: int = 1, limit: int = 50
+    ) -> VersionTagNameListResponse:
+        """List the version tag names used on the account's agents.
+
+        ``live`` and ``latest`` are not listed: every agent has them.
+
+        Args:
+            page: Page number (1-indexed).
+            limit: Items per page (at most 100).
+
+        Returns:
+            The page of names under ``data``, by name.
+
+        Raises:
+            SeclaiAPIValidationError: If the API returns a validation error.
+            SeclaiAPIStatusError: If the API returns a non-success status code:
+                403 without a plan with agent versioning.
+            SeclaiError: If the response body does not decode as the model.
+        """
+        payload = await self.request(
+            "GET",
+            "/agents/version-tags",
+            params={"page": page, "limit": limit},
+        )
+        return _parse_model(payload, VersionTagNameListResponse)
+
     # ── Agent Runs (additional) ───────────────────────────────────────────────
 
     async def search_agent_runs(self, body: dict[str, Any]) -> dict[str, Any]:
         """Search agent runs across agents.
 
         Args:
-            body: Search request with query filters.
+            body: Search request with query filters. ``version_id`` keeps only runs
+                that started on that version (a version ID as ``str``, not a tag).
 
         Returns:
             Search results with matching runs.
@@ -8109,7 +8645,9 @@ class AsyncSeclai(_SeclaiBase):
         ``cancelled``, or ``failed`` with ``Seclai-Version`` before 2026-11-08.
         Cancelling a run started by another agent's ``call_agent`` step that
         is still waiting for it ends the outermost such calling run, and every
-        run below it that has not reported its result.
+        run below it that has not reported its result. A key bound to a user who
+        is not an owner or administrator cancels only runs that user started;
+        any other is refused with 403.
 
         Hits the same endpoint as :meth:`delete_agent_run`. Both surface a 422
         as :class:`SeclaiAPIValidationError`.
@@ -8538,6 +9076,7 @@ class AsyncSeclai(_SeclaiBase):
         flagged_only: bool | None = None,
         time_from: str | None = None,
         time_to: str | None = None,
+        version_id: str | UUID | None = None,
     ) -> dict[str, Any]:
         """List evaluation results for criteria.
 
@@ -8549,6 +9088,8 @@ class AsyncSeclai(_SeclaiBase):
             flagged_only: Only flagged results.
             time_from: Only results at or after this time (ISO 8601).
             time_to: Only results at or before this time (ISO 8601).
+            version_id: Only results from runs that started on this version of the
+                agent (a version ID, not a tag).
 
         Returns:
             The page of results under ``data`` with ``total``, ``page`` and
@@ -8568,6 +9109,7 @@ class AsyncSeclai(_SeclaiBase):
                         "flagged_only": flagged_only,
                         "time_from": time_from,
                         "time_to": time_to,
+                        "version_id": _id_text(version_id),
                     }
                 ),
             ),
@@ -8664,6 +9206,7 @@ class AsyncSeclai(_SeclaiBase):
         flagged_only: bool | None = None,
         time_from: str | None = None,
         time_to: str | None = None,
+        version_id: str | UUID | None = None,
     ) -> dict[str, Any]:
         """List all evaluation results for an agent.
 
@@ -8676,6 +9219,8 @@ class AsyncSeclai(_SeclaiBase):
             flagged_only: Only flagged results.
             time_from: Only results at or after this time (ISO 8601).
             time_to: Only results at or before this time (ISO 8601).
+            version_id: Only results from runs that started on this version of the
+                agent (a version ID, not a tag).
 
         Returns:
             The page of results with their criteria under ``data`` with ``total``,
@@ -8696,6 +9241,7 @@ class AsyncSeclai(_SeclaiBase):
                         "flagged_only": flagged_only,
                         "time_from": time_from,
                         "time_to": time_to,
+                        "version_id": _id_text(version_id),
                     }
                 ),
             ),
@@ -8759,6 +9305,7 @@ class AsyncSeclai(_SeclaiBase):
         step: str | None = None,
         time_from: str | None = None,
         time_to: str | None = None,
+        version_id: str | UUID | None = None,
     ) -> dict[str, Any]:
         """List evaluation run summaries for an agent.
 
@@ -8770,6 +9317,8 @@ class AsyncSeclai(_SeclaiBase):
             step: Only runs for this agent step.
             time_from: Only runs at or after this time (ISO 8601).
             time_to: Only runs at or before this time (ISO 8601).
+            version_id: Only evaluation runs from runs that started on this version of the
+                agent (a version ID, not a tag).
 
         Returns:
             The page of run summaries under ``data`` with ``total``, ``page`` and
@@ -8789,6 +9338,7 @@ class AsyncSeclai(_SeclaiBase):
                         "step": step,
                         "time_from": time_from,
                         "time_to": time_to,
+                        "version_id": _id_text(version_id),
                     }
                 ),
             ),
@@ -8816,7 +9366,9 @@ class AsyncSeclai(_SeclaiBase):
             start_date: First day to report (YYYY-MM-DD). When given it
                 overrides ``days``, and the range runs to ``end_date`` or today.
             end_date: Last day to report (YYYY-MM-DD). Ignored without
-                ``start_date``.
+                ``start_date``. From ``2026-12-04`` a range that ends before it
+                starts, an omitted ``end_date`` being today (UTC), is a 400;
+                earlier versions return an all-zero summary.
 
         Returns:
             Summary of automated evaluation results — for ``agent_id`` when the
@@ -9072,6 +9624,13 @@ class AsyncSeclai(_SeclaiBase):
                 Deprecated: ``input``, the trigger's input template; the API
                 ignores it. A body that still sets it is sent as given, so
                 existing callers keep working.
+                Changing ``form``, ``visibility``, ``include_invoker_email`` or
+                ``notify_failure_after_answer`` saves a version of the agent.
+                ``auto_promote: False`` keeps that version from going live; it
+                requires a plan with agent versioning and
+                ``expected_change_id``, the latest version the change is based
+                on (as ``str``). The other fields belong to no version and take
+                effect at once either way.
 
         Returns:
             The trigger's Slack config, with ``missing_scopes`` listing what the
@@ -9093,6 +9652,9 @@ class AsyncSeclai(_SeclaiBase):
         accepted_attachments: (
             Sequence[AcceptedAttachmentSlot | Mapping[str, Any]] | None
         ),
+        *,
+        auto_promote: bool | None = None,
+        expected_change_id: str | UUID | None = None,
     ) -> AcceptedAttachmentsResponse:
         """Declare the input attachments a trigger accepts.
 
@@ -9110,6 +9672,14 @@ class AsyncSeclai(_SeclaiBase):
                 and ``max``, as dicts or as the ``AcceptedAttachmentSlot``
                 models a response returns. ``None`` accepts any files, as one
                 attachment named ``files``, and is sent as ``null``.
+            auto_promote: ``False`` saves the change as the latest version
+                without making it live, which requires a plan with agent
+                versioning and ``expected_change_id``. Unset, the API makes the
+                saved version live.
+            expected_change_id: The latest version this change is based on; the
+                API answers 409 when a newer one exists. Unset, the change is
+                made to the live version and made live. A response's
+                ``change_id`` can be passed as it is.
 
         Returns:
             The trigger's ``accepted_attachments`` with its ``agent_id`` and
@@ -9132,7 +9702,10 @@ class AsyncSeclai(_SeclaiBase):
                     )
                     for slot in accepted_attachments
                 ]
-            )
+            ),
+            **_version_options(
+                auto_promote=auto_promote, expected_change_id=expected_change_id
+            ),
         }
         payload = await self.request(
             "PUT",
@@ -9179,6 +9752,9 @@ class AsyncSeclai(_SeclaiBase):
         agent_id: str,
         trigger_id: str,
         metadata_keys: Sequence[MetadataKeyDeclaration | Mapping[str, Any]],
+        *,
+        auto_promote: bool | None = None,
+        expected_change_id: str | UUID | None = None,
     ) -> MetadataKeysResponse:
         """Declare the run metadata keys a trigger accepts.
 
@@ -9195,6 +9771,14 @@ class AsyncSeclai(_SeclaiBase):
                 models :meth:`get_metadata_keys` returns, so its
                 ``metadata_keys`` can be edited and sent back. ``[]`` declares
                 none.
+            auto_promote: ``False`` saves the change as the latest version
+                without making it live, which requires a plan with agent
+                versioning and ``expected_change_id``. Unset, the API makes the
+                saved version live.
+            expected_change_id: The latest version this change is based on; the
+                API answers 409 when a newer one exists. Unset, the change is
+                made to the live version and made live. A response's
+                ``change_id`` can be passed as it is.
 
         Returns:
             The new declaration, as :meth:`get_metadata_keys` returns it.
@@ -9212,7 +9796,10 @@ class AsyncSeclai(_SeclaiBase):
             "metadata_keys": [
                 key.to_dict() if isinstance(key, MetadataKeyDeclaration) else dict(key)
                 for key in metadata_keys
-            ]
+            ],
+            **_version_options(
+                auto_promote=auto_promote, expected_change_id=expected_change_id
+            ),
         }
         payload = await self.request(
             "PUT",
@@ -10472,6 +11059,7 @@ class AsyncSeclai(_SeclaiBase):
         source_connection_id: str | None = None,
         time_from: str | None = None,
         time_to: str | None = None,
+        version_id: str | UUID | None = None,
     ) -> JSONValue:
         """List alerts.
 
@@ -10487,6 +11075,11 @@ class AsyncSeclai(_SeclaiBase):
             source_connection_id: Only alerts for this source.
             time_from: Only alerts at or after this time (ISO 8601).
             time_to: Only alerts at or before this time (ISO 8601).
+            version_id: Only alerts about one run that started on this agent
+                version (a version ID, not a tag), and consecutive-failure,
+                error-rate and run-burst alerts that count only its runs. Some
+                of the latter were not emailed and are missing from the
+                unfiltered list.
 
         Returns:
             Paginated list of alerts.
@@ -10503,6 +11096,7 @@ class AsyncSeclai(_SeclaiBase):
                     "source_connection_id": source_connection_id,
                     "time_from": time_from,
                     "time_to": time_to,
+                    "version_id": _id_text(version_id),
                 }
             ),
         )
@@ -10968,6 +11562,13 @@ class AsyncSeclai(_SeclaiBase):
 
         Returns:
             Created experiment details.
+
+        Raises:
+            SeclaiAPIStatusError: With status 429 and error code
+                ``experiment_limit_reached`` when 10 experiments (3 on a
+                trial) are already pending or running across the account and the
+                organizations it pays for, or with another non-success status
+                code.
         """
         return await self.request("POST", "/models/playground/experiments", json=body)
 

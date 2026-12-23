@@ -50,6 +50,9 @@ class AgentRunRequest:
             upload them. Combine with ``input`` to change the text while keeping the files. A fresh upload batch
             (``input_upload_id(s)``) takes precedence and disables replay. Binaries swept by retention fall back to their
             extracted text. Files the trigger's ``accepted_attachments`` no longer accepts are left out.
+        version_id (None | str | Unset): A version of this agent to run instead of the live one: a version ID, a version
+            tag (runs the version the tag is on when the run starts), `latest`, or `live` (the same as omitting it).
+            Anything but `live` requires a plan with agent versioning.
     """
 
     input_: None | str | Unset = UNSET
@@ -58,6 +61,7 @@ class AgentRunRequest:
     metadata: AgentRunRequestMetadataType0 | None | Unset = UNSET
     priority: bool | Unset = False
     replay_of_run_id: None | Unset | UUID = UNSET
+    version_id: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -109,6 +113,12 @@ class AgentRunRequest:
         else:
             replay_of_run_id = self.replay_of_run_id
 
+        version_id: None | str | Unset
+        if isinstance(self.version_id, Unset):
+            version_id = UNSET
+        else:
+            version_id = self.version_id
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -124,6 +134,8 @@ class AgentRunRequest:
             field_dict["priority"] = priority
         if replay_of_run_id is not UNSET:
             field_dict["replay_of_run_id"] = replay_of_run_id
+        if version_id is not UNSET:
+            field_dict["version_id"] = version_id
 
         return field_dict
 
@@ -223,6 +235,15 @@ class AgentRunRequest:
 
         replay_of_run_id = _parse_replay_of_run_id(d.pop("replay_of_run_id", UNSET))
 
+        def _parse_version_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        version_id = _parse_version_id(d.pop("version_id", UNSET))
+
         agent_run_request = cls(
             input_=input_,
             input_upload_id=input_upload_id,
@@ -230,6 +251,7 @@ class AgentRunRequest:
             metadata=metadata,
             priority=priority,
             replay_of_run_id=replay_of_run_id,
+            version_id=version_id,
         )
 
         agent_run_request.additional_properties = d

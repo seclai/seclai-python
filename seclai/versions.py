@@ -38,13 +38,15 @@ class ApiVersion(StrEnum):
     V2026_11_09 = "2026-11-09"
     V2026_11_14 = "2026-11-14"
     V2026_11_19 = "2026-11-19"
+    V2026_12_04 = "2026-12-04"
+    V2026_12_05 = "2026-12-05"
 
 
 #: Baseline applied to an unpinned, header-less caller.
 DEFAULT_API_VERSION = ApiVersion.V2026_07_01
 
 #: Newest version known to this SDK release. May lag the server.
-LATEST_API_VERSION = ApiVersion.V2026_11_19
+LATEST_API_VERSION = ApiVersion.V2026_12_05
 
 
 def validate_api_version(version: str | None, *, allow_unknown: bool) -> str | None:

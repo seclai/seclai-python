@@ -43,6 +43,10 @@ def _parse_response(
         response_204 = cast(Any, None)
         return response_204
 
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
     if response.status_code == 422:
         response_422 = HTTPValidationError.from_dict(response.json())
 
@@ -82,7 +86,8 @@ def sync_detailed(
      Revoke an opt-out (opt the recipient back in to agent emails).
 
     Auth & scoping: requires `X-API-Key` header or OAuth Bearer token; the opt-out must belong to the
-    key's account.
+    key's account. A key bound to a user must belong to an owner or administrator of the account; a
+    member's key is refused with 403 `permission_denied`.
 
     Args:
         optout_id (str):
@@ -122,7 +127,8 @@ def sync(
      Revoke an opt-out (opt the recipient back in to agent emails).
 
     Auth & scoping: requires `X-API-Key` header or OAuth Bearer token; the opt-out must belong to the
-    key's account.
+    key's account. A key bound to a user must belong to an owner or administrator of the account; a
+    member's key is refused with 403 `permission_denied`.
 
     Args:
         optout_id (str):
@@ -157,7 +163,8 @@ async def asyncio_detailed(
      Revoke an opt-out (opt the recipient back in to agent emails).
 
     Auth & scoping: requires `X-API-Key` header or OAuth Bearer token; the opt-out must belong to the
-    key's account.
+    key's account. A key bound to a user must belong to an owner or administrator of the account; a
+    member's key is refused with 403 `permission_denied`.
 
     Args:
         optout_id (str):
@@ -195,7 +202,8 @@ async def asyncio(
      Revoke an opt-out (opt the recipient back in to agent emails).
 
     Auth & scoping: requires `X-API-Key` header or OAuth Bearer token; the opt-out must belong to the
-    key's account.
+    key's account. A key bound to a user must belong to an owner or administrator of the account; a
+    member's key is refused with 403 `permission_denied`.
 
     Args:
         optout_id (str):

@@ -108,8 +108,7 @@ def sync_detailed(
     Model lifecycle settings: `prompt_model_auto_upgrade_strategy` ('none', 'early_adopter',
     'middle_of_road', 'cautious_adopter'), `prompt_model_auto_rollback_enabled`,
     `prompt_model_auto_rollback_triggers` (list of 'governance_flag', 'governance_block',
-    'agent_run_failed'; 'agent_eval_fail' never fires, and in the list keeps a run with a failed
-    evaluation from being a rollback target).
+    'agent_run_failed'; 'agent_eval_fail' is accepted and never fires).
 
     Run limits (each must be greater than 0; pass the paired `set_<name>: true` with the value omitted
     to remove one): `max_credits_per_run`, `max_credits_per_period`, `max_runs_per_hour`,
@@ -182,8 +181,7 @@ def sync(
     Model lifecycle settings: `prompt_model_auto_upgrade_strategy` ('none', 'early_adopter',
     'middle_of_road', 'cautious_adopter'), `prompt_model_auto_rollback_enabled`,
     `prompt_model_auto_rollback_triggers` (list of 'governance_flag', 'governance_block',
-    'agent_run_failed'; 'agent_eval_fail' never fires, and in the list keeps a run with a failed
-    evaluation from being a rollback target).
+    'agent_run_failed'; 'agent_eval_fail' is accepted and never fires).
 
     Run limits (each must be greater than 0; pass the paired `set_<name>: true` with the value omitted
     to remove one): `max_credits_per_run`, `max_credits_per_period`, `max_runs_per_hour`,
@@ -248,8 +246,7 @@ async def asyncio_detailed(
     Model lifecycle settings: `prompt_model_auto_upgrade_strategy` ('none', 'early_adopter',
     'middle_of_road', 'cautious_adopter'), `prompt_model_auto_rollback_enabled`,
     `prompt_model_auto_rollback_triggers` (list of 'governance_flag', 'governance_block',
-    'agent_run_failed'; 'agent_eval_fail' never fires, and in the list keeps a run with a failed
-    evaluation from being a rollback target).
+    'agent_run_failed'; 'agent_eval_fail' is accepted and never fires).
 
     Run limits (each must be greater than 0; pass the paired `set_<name>: true` with the value omitted
     to remove one): `max_credits_per_run`, `max_credits_per_period`, `max_runs_per_hour`,
@@ -320,8 +317,7 @@ async def asyncio(
     Model lifecycle settings: `prompt_model_auto_upgrade_strategy` ('none', 'early_adopter',
     'middle_of_road', 'cautious_adopter'), `prompt_model_auto_rollback_enabled`,
     `prompt_model_auto_rollback_triggers` (list of 'governance_flag', 'governance_block',
-    'agent_run_failed'; 'agent_eval_fail' never fires, and in the list keeps a run with a failed
-    evaluation from being a rollback target).
+    'agent_run_failed'; 'agent_eval_fail' is accepted and never fires).
 
     Run limits (each must be greater than 0; pass the paired `set_<name>: true` with the value omitted
     to remove one): `max_credits_per_run`, `max_credits_per_period`, `max_runs_per_hour`,

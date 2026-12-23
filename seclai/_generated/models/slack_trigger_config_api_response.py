@@ -40,6 +40,9 @@ class SlackTriggerConfigApiResponse:
         turns_enabled (bool):
         visibility (str):
         alias (None | str | Unset): The name people type after `/seclai` to run this agent.
+        change_id (None | Unset | UUID): The version this request saved; null when it saved none.
+        live_change_id (None | Unset | UUID): The live version after this request.
+        version_warnings (list[str] | Unset): Set when the save turned the latest version into an older one.
     """
 
     activation: str
@@ -60,6 +63,9 @@ class SlackTriggerConfigApiResponse:
     turns_enabled: bool
     visibility: str
     alias: None | str | Unset = UNSET
+    change_id: None | Unset | UUID = UNSET
+    live_change_id: None | Unset | UUID = UNSET
+    version_warnings: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -112,6 +118,26 @@ class SlackTriggerConfigApiResponse:
         else:
             alias = self.alias
 
+        change_id: None | str | Unset
+        if isinstance(self.change_id, Unset):
+            change_id = UNSET
+        elif isinstance(self.change_id, UUID):
+            change_id = str(self.change_id)
+        else:
+            change_id = self.change_id
+
+        live_change_id: None | str | Unset
+        if isinstance(self.live_change_id, Unset):
+            live_change_id = UNSET
+        elif isinstance(self.live_change_id, UUID):
+            live_change_id = str(self.live_change_id)
+        else:
+            live_change_id = self.live_change_id
+
+        version_warnings: list[str] | Unset = UNSET
+        if not isinstance(self.version_warnings, Unset):
+            version_warnings = self.version_warnings
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -137,6 +163,12 @@ class SlackTriggerConfigApiResponse:
         )
         if alias is not UNSET:
             field_dict["alias"] = alias
+        if change_id is not UNSET:
+            field_dict["change_id"] = change_id
+        if live_change_id is not UNSET:
+            field_dict["live_change_id"] = live_change_id
+        if version_warnings is not UNSET:
+            field_dict["version_warnings"] = version_warnings
 
         return field_dict
 
@@ -218,6 +250,42 @@ class SlackTriggerConfigApiResponse:
 
         alias = _parse_alias(d.pop("alias", UNSET))
 
+        def _parse_change_id(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                change_id_type_0 = UUID(data)
+
+                return change_id_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        change_id = _parse_change_id(d.pop("change_id", UNSET))
+
+        def _parse_live_change_id(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                live_change_id_type_0 = UUID(data)
+
+                return live_change_id_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        live_change_id = _parse_live_change_id(d.pop("live_change_id", UNSET))
+
+        version_warnings = cast(list[str], d.pop("version_warnings", UNSET))
+
         slack_trigger_config_api_response = cls(
             activation=activation,
             agent_id=agent_id,
@@ -237,6 +305,9 @@ class SlackTriggerConfigApiResponse:
             turns_enabled=turns_enabled,
             visibility=visibility,
             alias=alias,
+            change_id=change_id,
+            live_change_id=live_change_id,
+            version_warnings=version_warnings,
         )
 
         slack_trigger_config_api_response.additional_properties = d

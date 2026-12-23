@@ -138,6 +138,10 @@ def sync_detailed(
     the endpoint's behavior is frozen. With ``2026-07-27`` or later, the summary
     is scoped to ``agent_id`` when supplied (and returns 404 if it doesn't exist).
 
+    With ``2026-12-04`` or later, a ``start_date`` after ``end_date``, or after
+    today (UTC) when ``end_date`` is omitted, returns 400. Earlier versions
+    return an all-zero summary.
+
     Args:
         agent_id (None | str | Unset): Scope the summary to a single agent. Omit for account-wide.
         days (int | Unset):  Default: 30.
@@ -202,6 +206,10 @@ def sync(
     the endpoint's behavior is frozen. With ``2026-07-27`` or later, the summary
     is scoped to ``agent_id`` when supplied (and returns 404 if it doesn't exist).
 
+    With ``2026-12-04`` or later, a ``start_date`` after ``end_date``, or after
+    today (UTC) when ``end_date`` is omitted, returns 400. Earlier versions
+    return an all-zero summary.
+
     Args:
         agent_id (None | str | Unset): Scope the summary to a single agent. Omit for account-wide.
         days (int | Unset):  Default: 30.
@@ -257,6 +265,10 @@ async def asyncio_detailed(
     always receive the account-wide rollup; ``agent_id`` is ignored for them so
     the endpoint's behavior is frozen. With ``2026-07-27`` or later, the summary
     is scoped to ``agent_id`` when supplied (and returns 404 if it doesn't exist).
+
+    With ``2026-12-04`` or later, a ``start_date`` after ``end_date``, or after
+    today (UTC) when ``end_date`` is omitted, returns 400. Earlier versions
+    return an all-zero summary.
 
     Args:
         agent_id (None | str | Unset): Scope the summary to a single agent. Omit for account-wide.
@@ -319,6 +331,10 @@ async def asyncio(
     always receive the account-wide rollup; ``agent_id`` is ignored for them so
     the endpoint's behavior is frozen. With ``2026-07-27`` or later, the summary
     is scoped to ``agent_id`` when supplied (and returns 404 if it doesn't exist).
+
+    With ``2026-12-04`` or later, a ``start_date`` after ``end_date``, or after
+    today (UTC) when ``end_date`` is omitted, returns 400. Earlier versions
+    return an all-zero summary.
 
     Args:
         agent_id (None | str | Unset): Scope the summary to a single agent. Omit for account-wide.

@@ -101,7 +101,7 @@ def sync_detailed(
     - `text/xml`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - Use this endpoint for small text payloads; larger files should use `/upload`.
     - `title` is merged into `metadata.title` when not already present.
@@ -174,7 +174,7 @@ def sync(
     - `text/xml`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - Use this endpoint for small text payloads; larger files should use `/upload`.
     - `title` is merged into `metadata.title` when not already present.
@@ -242,7 +242,7 @@ async def asyncio_detailed(
     - `text/xml`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - Use this endpoint for small text payloads; larger files should use `/upload`.
     - `title` is merged into `metadata.title` when not already present.
@@ -313,7 +313,7 @@ async def asyncio(
     - `text/xml`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - Use this endpoint for small text payloads; larger files should use `/upload`.
     - `title` is merged into `metadata.title` when not already present.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -30,6 +31,7 @@ class AgentSummaryResponse:
         id (str): Unique agent identifier.
         name (str): Agent name.
         updated_at (str): ISO 8601 last-updated timestamp.
+        change_id (None | Unset | UUID): On an update: the version it saved, if any.
         created_resources (AgentSummaryResponseCreatedResourcesType0 | None | Unset): On a create from an
             `agent_template`: {slot: resource_id} for each resource `create_missing_resources` created.
         default_evaluation_tier (None | str | Unset): Default evaluation tier: fast, balanced, or thorough.
@@ -41,6 +43,7 @@ class AgentSummaryResponse:
         import_warnings (list[ImportSkipResponse] | None | Unset): One entry per item dropped or substituted during
             import. Present only on endpoints that accept agent_definition; null on non-import calls; [] when the import had
             no skips.
+        live_change_id (None | Unset | UUID): On an update: the live version after it.
         max_credits_per_period (float | None | Unset): Credit limit per billing period; null when none.
         max_credits_per_run (float | None | Unset): Credit limit per run; null when none.
         max_retries (int | Unset): Deprecated: has no effect. Default: 3.
@@ -61,6 +64,8 @@ class AgentSummaryResponse:
         trigger_id (None | str | Unset): ID of the agent's trigger, for the `/agents/{agent_id}/triggers/{trigger_id}/…`
             endpoints such as `accepted-attachments` and `email-config`.
         trigger_type (None | str | Unset): Trigger type for the agent.
+        version_warnings (list[str] | None | Unset): On an update: set when the save turned the latest version into an
+            older one.
     """
 
     created_at: str
@@ -68,6 +73,7 @@ class AgentSummaryResponse:
     id: str
     name: str
     updated_at: str
+    change_id: None | Unset | UUID = UNSET
     created_resources: AgentSummaryResponseCreatedResourcesType0 | None | Unset = UNSET
     default_evaluation_tier: None | str | Unset = UNSET
     disabled: bool | Unset = False
@@ -75,6 +81,7 @@ class AgentSummaryResponse:
     disabled_reason: None | str | Unset = UNSET
     evaluation_mode: str | Unset = "sample_and_flag"
     import_warnings: list[ImportSkipResponse] | None | Unset = UNSET
+    live_change_id: None | Unset | UUID = UNSET
     max_credits_per_period: float | None | Unset = UNSET
     max_credits_per_run: float | None | Unset = UNSET
     max_retries: int | Unset = 3
@@ -89,6 +96,7 @@ class AgentSummaryResponse:
     solution_id: None | str | Unset = UNSET
     trigger_id: None | str | Unset = UNSET
     trigger_type: None | str | Unset = UNSET
+    version_warnings: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -109,6 +117,14 @@ class AgentSummaryResponse:
         name = self.name
 
         updated_at = self.updated_at
+
+        change_id: None | str | Unset
+        if isinstance(self.change_id, Unset):
+            change_id = UNSET
+        elif isinstance(self.change_id, UUID):
+            change_id = str(self.change_id)
+        else:
+            change_id = self.change_id
 
         created_resources: dict[str, Any] | None | Unset
         if isinstance(self.created_resources, Unset):
@@ -153,6 +169,14 @@ class AgentSummaryResponse:
 
         else:
             import_warnings = self.import_warnings
+
+        live_change_id: None | str | Unset
+        if isinstance(self.live_change_id, Unset):
+            live_change_id = UNSET
+        elif isinstance(self.live_change_id, UUID):
+            live_change_id = str(self.live_change_id)
+        else:
+            live_change_id = self.live_change_id
 
         max_credits_per_period: float | None | Unset
         if isinstance(self.max_credits_per_period, Unset):
@@ -231,6 +255,15 @@ class AgentSummaryResponse:
         else:
             trigger_type = self.trigger_type
 
+        version_warnings: list[str] | None | Unset
+        if isinstance(self.version_warnings, Unset):
+            version_warnings = UNSET
+        elif isinstance(self.version_warnings, list):
+            version_warnings = self.version_warnings
+
+        else:
+            version_warnings = self.version_warnings
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -242,6 +275,8 @@ class AgentSummaryResponse:
                 "updated_at": updated_at,
             }
         )
+        if change_id is not UNSET:
+            field_dict["change_id"] = change_id
         if created_resources is not UNSET:
             field_dict["created_resources"] = created_resources
         if default_evaluation_tier is not UNSET:
@@ -256,6 +291,8 @@ class AgentSummaryResponse:
             field_dict["evaluation_mode"] = evaluation_mode
         if import_warnings is not UNSET:
             field_dict["import_warnings"] = import_warnings
+        if live_change_id is not UNSET:
+            field_dict["live_change_id"] = live_change_id
         if max_credits_per_period is not UNSET:
             field_dict["max_credits_per_period"] = max_credits_per_period
         if max_credits_per_run is not UNSET:
@@ -290,6 +327,8 @@ class AgentSummaryResponse:
             field_dict["trigger_id"] = trigger_id
         if trigger_type is not UNSET:
             field_dict["trigger_type"] = trigger_type
+        if version_warnings is not UNSET:
+            field_dict["version_warnings"] = version_warnings
 
         return field_dict
 
@@ -318,6 +357,23 @@ class AgentSummaryResponse:
         name = d.pop("name")
 
         updated_at = d.pop("updated_at")
+
+        def _parse_change_id(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                change_id_type_0 = UUID(data)
+
+                return change_id_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        change_id = _parse_change_id(d.pop("change_id", UNSET))
 
         def _parse_created_resources(
             data: object,
@@ -398,6 +454,23 @@ class AgentSummaryResponse:
             return cast(list[ImportSkipResponse] | None | Unset, data)
 
         import_warnings = _parse_import_warnings(d.pop("import_warnings", UNSET))
+
+        def _parse_live_change_id(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                live_change_id_type_0 = UUID(data)
+
+                return live_change_id_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        live_change_id = _parse_live_change_id(d.pop("live_change_id", UNSET))
 
         def _parse_max_credits_per_period(data: object) -> float | None | Unset:
             if data is None:
@@ -531,12 +604,30 @@ class AgentSummaryResponse:
 
         trigger_type = _parse_trigger_type(d.pop("trigger_type", UNSET))
 
+        def _parse_version_warnings(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                version_warnings_type_0 = cast(list[str], data)
+
+                return version_warnings_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        version_warnings = _parse_version_warnings(d.pop("version_warnings", UNSET))
+
         agent_summary_response = cls(
             created_at=created_at,
             description=description,
             id=id,
             name=name,
             updated_at=updated_at,
+            change_id=change_id,
             created_resources=created_resources,
             default_evaluation_tier=default_evaluation_tier,
             disabled=disabled,
@@ -544,6 +635,7 @@ class AgentSummaryResponse:
             disabled_reason=disabled_reason,
             evaluation_mode=evaluation_mode,
             import_warnings=import_warnings,
+            live_change_id=live_change_id,
             max_credits_per_period=max_credits_per_period,
             max_credits_per_run=max_credits_per_run,
             max_retries=max_retries,
@@ -558,6 +650,7 @@ class AgentSummaryResponse:
             solution_id=solution_id,
             trigger_id=trigger_id,
             trigger_type=trigger_type,
+            version_warnings=version_warnings,
         )
 
         agent_summary_response.additional_properties = d

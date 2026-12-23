@@ -24,9 +24,10 @@ class AgentRunStepResponse:
     """
     Attributes:
         agent_step_id (str): Agent step identifier.
-        credits_used (float): Credits consumed by this step across every attempt it made. Some charges made outside any
-            step, such as governance screening of the run's input, count toward the run's total but no step's. The
-            timestamps above and the tool calls below describe the latest attempt only.
+        credits_used (float): Credits charged for this step across every attempt it made, less what was returned for an
+            attempt the platform's fault ended. Some charges made outside any step, such as governance screening of the
+            run's input, count toward the run's total but no step's. The timestamps above and the tool calls below describe
+            the latest attempt only.
         duration_seconds (float | None): Duration of the step attempt in seconds.
         ended_at (None | str): Timestamp when the step attempt ended.
         input_ (None | str): Input text provided to the step, if any.  Below `Seclai-Version: 2026-09-30`, the manifest

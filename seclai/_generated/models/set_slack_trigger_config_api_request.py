@@ -31,7 +31,12 @@ class SetSlackTriggerConfigApiRequest:
             and hyphens, starting with a letter, unique in the Slack workspace. Generated from the agent's name when not set
             or empty.
         allow_dms (bool | None | Unset): Runnable in the app's own DMs.
+        auto_promote (bool | Unset): Whether the saved version becomes live at once. False saves it as the latest
+            version without changing what runs; requires a plan with agent versioning and an `expected_change_id`. Default:
+            True.
         channel_ids (list[str] | None | Unset):
+        expected_change_id (None | Unset | UUID): The latest version this change is based on, for optimistic locking.
+            Omitted, the change is made to the live version and made live.
         form (list[SetSlackTriggerConfigApiRequestFormType0Item] | None | Unset): Form fields `{key, label, type,
             required, hint, choices, max_length}`. `type`: short_text, long_text, number, single_choice, multi_choice,
             yes_no, date, slack_user or slack_channel. Each value reaches the run as `{{metadata.<key>}}`, not in the run's
@@ -52,7 +57,9 @@ class SetSlackTriggerConfigApiRequest:
     activation: None | SlackTriggerActivation | Unset = UNSET
     alias: None | str | Unset = UNSET
     allow_dms: bool | None | Unset = UNSET
+    auto_promote: bool | Unset = True
     channel_ids: list[str] | None | Unset = UNSET
+    expected_change_id: None | Unset | UUID = UNSET
     form: list[SetSlackTriggerConfigApiRequestFormType0Item] | None | Unset = UNSET
     include_invoker_email: bool | None | Unset = UNSET
     max_turns: int | None | Unset = UNSET
@@ -87,6 +94,8 @@ class SetSlackTriggerConfigApiRequest:
         else:
             allow_dms = self.allow_dms
 
+        auto_promote = self.auto_promote
+
         channel_ids: list[str] | None | Unset
         if isinstance(self.channel_ids, Unset):
             channel_ids = UNSET
@@ -95,6 +104,14 @@ class SetSlackTriggerConfigApiRequest:
 
         else:
             channel_ids = self.channel_ids
+
+        expected_change_id: None | str | Unset
+        if isinstance(self.expected_change_id, Unset):
+            expected_change_id = UNSET
+        elif isinstance(self.expected_change_id, UUID):
+            expected_change_id = str(self.expected_change_id)
+        else:
+            expected_change_id = self.expected_change_id
 
         form: list[dict[str, Any]] | None | Unset
         if isinstance(self.form, Unset):
@@ -183,8 +200,12 @@ class SetSlackTriggerConfigApiRequest:
             field_dict["alias"] = alias
         if allow_dms is not UNSET:
             field_dict["allow_dms"] = allow_dms
+        if auto_promote is not UNSET:
+            field_dict["auto_promote"] = auto_promote
         if channel_ids is not UNSET:
             field_dict["channel_ids"] = channel_ids
+        if expected_change_id is not UNSET:
+            field_dict["expected_change_id"] = expected_change_id
         if form is not UNSET:
             field_dict["form"] = form
         if include_invoker_email is not UNSET:
@@ -253,6 +274,8 @@ class SetSlackTriggerConfigApiRequest:
 
         allow_dms = _parse_allow_dms(d.pop("allow_dms", UNSET))
 
+        auto_promote = d.pop("auto_promote", UNSET)
+
         def _parse_channel_ids(data: object) -> list[str] | None | Unset:
             if data is None:
                 return data
@@ -269,6 +292,25 @@ class SetSlackTriggerConfigApiRequest:
             return cast(list[str] | None | Unset, data)
 
         channel_ids = _parse_channel_ids(d.pop("channel_ids", UNSET))
+
+        def _parse_expected_change_id(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                expected_change_id_type_0 = UUID(data)
+
+                return expected_change_id_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        expected_change_id = _parse_expected_change_id(
+            d.pop("expected_change_id", UNSET)
+        )
 
         def _parse_form(
             data: object,
@@ -424,7 +466,9 @@ class SetSlackTriggerConfigApiRequest:
             activation=activation,
             alias=alias,
             allow_dms=allow_dms,
+            auto_promote=auto_promote,
             channel_ids=channel_ids,
+            expected_change_id=expected_change_id,
             form=form,
             include_invoker_email=include_invoker_email,
             max_turns=max_turns,

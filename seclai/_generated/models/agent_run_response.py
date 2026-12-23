@@ -28,8 +28,9 @@ class AgentRunResponse:
     """
     Attributes:
         attempts (list[AgentRunAttemptResponse]): List of attempts made for this agent run.
-        credits_ (float | None): Credits consumed by the agent run, if applicable. Can still rise briefly after the run
-            ends, while governance screening finishes.
+        credits_ (float | None): Credits charged for the agent run, if applicable, less what was returned for an attempt
+            the platform's fault ended. Can still change briefly after the run ends, while governance screening finishes and
+            platform-ended attempts are returned.
         error_count (int): Number of errors encountered during the run.
         input_ (None | str): Input provided to the agent for this run.
         output (None | str): The run's output text; its files are in `attachments`.  Below `Seclai-Version: 2026-09-30`
@@ -71,6 +72,12 @@ class AgentRunResponse:
             `error` may be null as well, so a failed tool call can report its status without a message.  Branch on this
             rather than on a null `output`: a run that genuinely produced nothing looks identical.  Status, timing and
             credits remain accurate.
+        version_id (None | str | Unset): The agent version this run used.
+        version_named (bool | Unset): Whether the caller named the version (`version_id` on the run, other than `live`).
+            Default: False.
+        version_tag (None | str | Unset): The version tag, or `latest`, the run was started by; null when it named a
+            version ID, `live` or nothing.
+        version_was_live (bool | None | Unset): Whether the version was live when the run started.
         wait_ms (int | None | Unset): Sum over the run's standard-mode wait steps of each one's wait, in milliseconds.
             Waits that overlap are each counted in full.  Priority waits block inline and are not counted here.
     """
@@ -95,6 +102,10 @@ class AgentRunResponse:
     scan_wait_ms: int | None | Unset = UNSET
     steps: list[AgentRunStepResponse] | None | Unset = UNSET
     trace_purged_at: datetime.datetime | None | Unset = UNSET
+    version_id: None | str | Unset = UNSET
+    version_named: bool | Unset = False
+    version_tag: None | str | Unset = UNSET
+    version_was_live: bool | None | Unset = UNSET
     wait_ms: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -206,6 +217,26 @@ class AgentRunResponse:
         else:
             trace_purged_at = self.trace_purged_at
 
+        version_id: None | str | Unset
+        if isinstance(self.version_id, Unset):
+            version_id = UNSET
+        else:
+            version_id = self.version_id
+
+        version_named = self.version_named
+
+        version_tag: None | str | Unset
+        if isinstance(self.version_tag, Unset):
+            version_tag = UNSET
+        else:
+            version_tag = self.version_tag
+
+        version_was_live: bool | None | Unset
+        if isinstance(self.version_was_live, Unset):
+            version_was_live = UNSET
+        else:
+            version_was_live = self.version_was_live
+
         wait_ms: int | None | Unset
         if isinstance(self.wait_ms, Unset):
             wait_ms = UNSET
@@ -250,6 +281,14 @@ class AgentRunResponse:
             field_dict["steps"] = steps
         if trace_purged_at is not UNSET:
             field_dict["trace_purged_at"] = trace_purged_at
+        if version_id is not UNSET:
+            field_dict["version_id"] = version_id
+        if version_named is not UNSET:
+            field_dict["version_named"] = version_named
+        if version_tag is not UNSET:
+            field_dict["version_tag"] = version_tag
+        if version_was_live is not UNSET:
+            field_dict["version_was_live"] = version_was_live
         if wait_ms is not UNSET:
             field_dict["wait_ms"] = wait_ms
 
@@ -450,6 +489,35 @@ class AgentRunResponse:
 
         trace_purged_at = _parse_trace_purged_at(d.pop("trace_purged_at", UNSET))
 
+        def _parse_version_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        version_id = _parse_version_id(d.pop("version_id", UNSET))
+
+        version_named = d.pop("version_named", UNSET)
+
+        def _parse_version_tag(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        version_tag = _parse_version_tag(d.pop("version_tag", UNSET))
+
+        def _parse_version_was_live(data: object) -> bool | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(bool | None | Unset, data)
+
+        version_was_live = _parse_version_was_live(d.pop("version_was_live", UNSET))
+
         def _parse_wait_ms(data: object) -> int | None | Unset:
             if data is None:
                 return data
@@ -480,6 +548,10 @@ class AgentRunResponse:
             scan_wait_ms=scan_wait_ms,
             steps=steps,
             trace_purged_at=trace_purged_at,
+            version_id=version_id,
+            version_named=version_named,
+            version_tag=version_tag,
+            version_was_live=version_was_live,
             wait_ms=wait_ms,
         )
 

@@ -91,8 +91,8 @@ def sync_detailed(
      Update the agent's definition on the main branch.
 
     Uses **optimistic locking**: provide `expected_change_id` from the last `GET
-    /agents/{agent_id}/definition`. Returns `409 Conflict` if the definition was modified since your
-    last read.
+    /agents/{agent_id}/definition`. Returns `409 Conflict` if a newer version of the agent was saved
+    since your last read, including one that changed only a trigger's settings.
 
     The definition contains the agent's step workflow. Step types include `prompt_call`, `retrieval`,
     `regex_replace`, `evaluate_step`, `extract_data`, `extract_content`, `add_chat_turn`,
@@ -176,8 +176,8 @@ def sync(
      Update the agent's definition on the main branch.
 
     Uses **optimistic locking**: provide `expected_change_id` from the last `GET
-    /agents/{agent_id}/definition`. Returns `409 Conflict` if the definition was modified since your
-    last read.
+    /agents/{agent_id}/definition`. Returns `409 Conflict` if a newer version of the agent was saved
+    since your last read, including one that changed only a trigger's settings.
 
     The definition contains the agent's step workflow. Step types include `prompt_call`, `retrieval`,
     `regex_replace`, `evaluate_step`, `extract_data`, `extract_content`, `add_chat_turn`,
@@ -256,8 +256,8 @@ async def asyncio_detailed(
      Update the agent's definition on the main branch.
 
     Uses **optimistic locking**: provide `expected_change_id` from the last `GET
-    /agents/{agent_id}/definition`. Returns `409 Conflict` if the definition was modified since your
-    last read.
+    /agents/{agent_id}/definition`. Returns `409 Conflict` if a newer version of the agent was saved
+    since your last read, including one that changed only a trigger's settings.
 
     The definition contains the agent's step workflow. Step types include `prompt_call`, `retrieval`,
     `regex_replace`, `evaluate_step`, `extract_data`, `extract_content`, `add_chat_turn`,
@@ -339,8 +339,8 @@ async def asyncio(
      Update the agent's definition on the main branch.
 
     Uses **optimistic locking**: provide `expected_change_id` from the last `GET
-    /agents/{agent_id}/definition`. Returns `409 Conflict` if the definition was modified since your
-    last read.
+    /agents/{agent_id}/definition`. Returns `409 Conflict` if a newer version of the agent was saved
+    since your last read, including one that changed only a trigger's settings.
 
     The definition contains the agent's step workflow. Step types include `prompt_call`, `retrieval`,
     `regex_replace`, `evaluate_step`, `extract_data`, `extract_content`, `add_chat_turn`,

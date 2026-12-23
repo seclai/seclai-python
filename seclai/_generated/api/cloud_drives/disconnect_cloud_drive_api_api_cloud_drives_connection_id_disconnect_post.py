@@ -81,8 +81,9 @@ def sync_detailed(
 ) -> Response[CloudDriveResponseModel | HTTPValidationError | ServiceUnavailableError]:
     """Disconnect a cloud-drive connection
 
-     Revoke and clear the stored tokens and stop change notifications, keeping the connection row so it
-    can be reconnected from the app. Agents bound to it stop firing until it is reconnected.
+     Clear the stored tokens and stop change notifications, keeping the connection row so it can be
+    reconnected from the app. Agents bound to it stop firing until it is reconnected. The grant is not
+    revoked at the provider.
 
     Requires an API key or OAuth token scoped to the account. Cloud-drive secrets are never returned.
 
@@ -121,8 +122,9 @@ def sync(
 ) -> CloudDriveResponseModel | HTTPValidationError | ServiceUnavailableError | None:
     """Disconnect a cloud-drive connection
 
-     Revoke and clear the stored tokens and stop change notifications, keeping the connection row so it
-    can be reconnected from the app. Agents bound to it stop firing until it is reconnected.
+     Clear the stored tokens and stop change notifications, keeping the connection row so it can be
+    reconnected from the app. Agents bound to it stop firing until it is reconnected. The grant is not
+    revoked at the provider.
 
     Requires an API key or OAuth token scoped to the account. Cloud-drive secrets are never returned.
 
@@ -156,8 +158,9 @@ async def asyncio_detailed(
 ) -> Response[CloudDriveResponseModel | HTTPValidationError | ServiceUnavailableError]:
     """Disconnect a cloud-drive connection
 
-     Revoke and clear the stored tokens and stop change notifications, keeping the connection row so it
-    can be reconnected from the app. Agents bound to it stop firing until it is reconnected.
+     Clear the stored tokens and stop change notifications, keeping the connection row so it can be
+    reconnected from the app. Agents bound to it stop firing until it is reconnected. The grant is not
+    revoked at the provider.
 
     Requires an API key or OAuth token scoped to the account. Cloud-drive secrets are never returned.
 
@@ -194,8 +197,9 @@ async def asyncio(
 ) -> CloudDriveResponseModel | HTTPValidationError | ServiceUnavailableError | None:
     """Disconnect a cloud-drive connection
 
-     Revoke and clear the stored tokens and stop change notifications, keeping the connection row so it
-    can be reconnected from the app. Agents bound to it stop firing until it is reconnected.
+     Clear the stored tokens and stop change notifications, keeping the connection row so it can be
+    reconnected from the app. Agents bound to it stop firing until it is reconnected. The grant is not
+    revoked at the provider.
 
     Requires an API key or OAuth token scoped to the account. Cloud-drive secrets are never returned.
 

@@ -18,7 +18,8 @@ class AgentRunToolCallResponse:
     Attributes:
         function_name (str): Name of the tool/function invoked.
         id (str): Tool call identifier.
-        credits_used (float | Unset): Credits consumed by this tool call (0 for tools that don't bill). Default: 0.0.
+        credits_used (float | Unset): Credits charged for this tool call (0 for tools that don't bill), less what was
+            returned because the platform's fault ended its attempt. Default: 0.0.
         duration_seconds (float | None | Unset): Duration of the tool call in seconds.
         ended_at (None | str | Unset): Timestamp when the tool call ended.
         error (None | str | Unset): Error message when the tool call failed.

@@ -43,6 +43,9 @@ class AgentRunStreamRequest:
         replay_of_run_id (None | Unset | UUID): Re-run reusing a prior run's uploaded input files (re-resolved server-
             side from the source run, which must belong to this account and agent). A fresh upload batch takes precedence.
             Files the trigger's ``accepted_attachments`` no longer accepts are left out.
+        version_id (None | str | Unset): A version of this agent to run instead of the live one: a version ID, a version
+            tag (runs the version the tag is on when the run starts), `latest`, or `live` (the same as omitting it).
+            Anything but `live` requires a plan with agent versioning.
     """
 
     include_commentary: bool | Unset = False
@@ -52,6 +55,7 @@ class AgentRunStreamRequest:
     input_upload_ids: list[UUID] | None | Unset = UNSET
     metadata: AgentRunStreamRequestMetadataType0 | None | Unset = UNSET
     replay_of_run_id: None | Unset | UUID = UNSET
+    version_id: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -105,6 +109,12 @@ class AgentRunStreamRequest:
         else:
             replay_of_run_id = self.replay_of_run_id
 
+        version_id: None | str | Unset
+        if isinstance(self.version_id, Unset):
+            version_id = UNSET
+        else:
+            version_id = self.version_id
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -122,6 +132,8 @@ class AgentRunStreamRequest:
             field_dict["metadata"] = metadata
         if replay_of_run_id is not UNSET:
             field_dict["replay_of_run_id"] = replay_of_run_id
+        if version_id is not UNSET:
+            field_dict["version_id"] = version_id
 
         return field_dict
 
@@ -222,6 +234,15 @@ class AgentRunStreamRequest:
 
         replay_of_run_id = _parse_replay_of_run_id(d.pop("replay_of_run_id", UNSET))
 
+        def _parse_version_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        version_id = _parse_version_id(d.pop("version_id", UNSET))
+
         agent_run_stream_request = cls(
             include_commentary=include_commentary,
             include_reasoning=include_reasoning,
@@ -230,6 +251,7 @@ class AgentRunStreamRequest:
             input_upload_ids=input_upload_ids,
             metadata=metadata,
             replay_of_run_id=replay_of_run_id,
+            version_id=version_id,
         )
 
         agent_run_stream_request.additional_properties = d

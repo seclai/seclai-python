@@ -26,15 +26,18 @@ class UpdateAgentDefinitionRequest:
             Steps form a tree workflow. Each step has a `step_type`, `id`, `name`, and type-specific config. Content
             enrichment steps (write_metadata, write_content_attachment, load_content_attachment, load_content) require
             content-triggered agents.
-        expected_change_id (str): The change_id from the last GET, for optimistic locking.
-        accepted_attachments (list[AcceptedAttachmentSlot] | None | Unset): When given, declared on the main branch's
-            file-taking triggers in the same save, so the steps may read its slots as `{{agent.attachments.<slot>}}`;
-            omitted, the triggers keep theirs.
+        expected_change_id (str): The latest_change_id from the last GET, for optimistic locking.
+        accepted_attachments (list[AcceptedAttachmentSlot] | None | Unset): When given, declared on the file-taking
+            triggers in the version this save makes, so the steps may read its slots as `{{agent.attachments.<slot>}}`;
+            omitted, that version keeps its base version's slots.
+        auto_promote (bool | Unset): Whether the saved version becomes live at once. False saves it as the latest
+            version without changing what runs; requires a plan with agent versioning. Default: True.
     """
 
     definition: UpdateAgentDefinitionRequestDefinition
     expected_change_id: str
     accepted_attachments: list[AcceptedAttachmentSlot] | None | Unset = UNSET
+    auto_promote: bool | Unset = True
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -56,6 +59,8 @@ class UpdateAgentDefinitionRequest:
         else:
             accepted_attachments = self.accepted_attachments
 
+        auto_promote = self.auto_promote
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -66,6 +71,8 @@ class UpdateAgentDefinitionRequest:
         )
         if accepted_attachments is not UNSET:
             field_dict["accepted_attachments"] = accepted_attachments
+        if auto_promote is not UNSET:
+            field_dict["auto_promote"] = auto_promote
 
         return field_dict
 
@@ -113,10 +120,13 @@ class UpdateAgentDefinitionRequest:
             d.pop("accepted_attachments", UNSET)
         )
 
+        auto_promote = d.pop("auto_promote", UNSET)
+
         update_agent_definition_request = cls(
             definition=definition,
             expected_change_id=expected_change_id,
             accepted_attachments=accepted_attachments,
+            auto_promote=auto_promote,
         )
 
         update_agent_definition_request.additional_properties = d

@@ -90,7 +90,8 @@ def sync_detailed(
      Reject a previously proposed governance AI assistant plan without applying any changes. The
     conversation is marked as declined and no policy modifications are made.
 
-    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access.
+    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access. The key's user must
+    be an owner or administrator of the account; a member's key is refused with 403 `permission_denied`.
 
     Args:
         conversation_id (UUID):
@@ -130,7 +131,8 @@ def sync(
      Reject a previously proposed governance AI assistant plan without applying any changes. The
     conversation is marked as declined and no policy modifications are made.
 
-    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access.
+    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access. The key's user must
+    be an owner or administrator of the account; a member's key is refused with 403 `permission_denied`.
 
     Args:
         conversation_id (UUID):
@@ -165,7 +167,8 @@ async def asyncio_detailed(
      Reject a previously proposed governance AI assistant plan without applying any changes. The
     conversation is marked as declined and no policy modifications are made.
 
-    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access.
+    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access. The key's user must
+    be an owner or administrator of the account; a member's key is refused with 403 `permission_denied`.
 
     Args:
         conversation_id (UUID):
@@ -203,7 +206,8 @@ async def asyncio(
      Reject a previously proposed governance AI assistant plan without applying any changes. The
     conversation is marked as declined and no policy modifications are made.
 
-    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access.
+    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access. The key's user must
+    be an owner or administrator of the account; a member's key is refused with 403 `permission_denied`.
 
     Args:
         conversation_id (UUID):

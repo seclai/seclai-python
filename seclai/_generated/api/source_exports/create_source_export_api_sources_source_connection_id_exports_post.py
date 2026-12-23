@@ -94,7 +94,7 @@ def sync_detailed(
 
      Start an asynchronous export job. Poll GET .../exports/{export_id} until status becomes completed,
     then use /download to retrieve the file.  On an organization account, a key bound to a user must
-    belong to an owner or administrator; a viewer's key is refused with 403 `permission_denied`.
+    belong to an owner or administrator; a member's key is refused with 403 `permission_denied`.
     Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -137,7 +137,7 @@ def sync(
 
      Start an asynchronous export job. Poll GET .../exports/{export_id} until status becomes completed,
     then use /download to retrieve the file.  On an organization account, a key bound to a user must
-    belong to an owner or administrator; a viewer's key is refused with 403 `permission_denied`.
+    belong to an owner or administrator; a member's key is refused with 403 `permission_denied`.
     Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -175,7 +175,7 @@ async def asyncio_detailed(
 
      Start an asynchronous export job. Poll GET .../exports/{export_id} until status becomes completed,
     then use /download to retrieve the file.  On an organization account, a key bound to a user must
-    belong to an owner or administrator; a viewer's key is refused with 403 `permission_denied`.
+    belong to an owner or administrator; a member's key is refused with 403 `permission_denied`.
     Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -216,7 +216,7 @@ async def asyncio(
 
      Start an asynchronous export job. Poll GET .../exports/{export_id} until status becomes completed,
     then use /download to retrieve the file.  On an organization account, a key bound to a user must
-    belong to an owner or administrator; a viewer's key is refused with 403 `permission_denied`.
+    belong to an owner or administrator; a member's key is refused with 403 `permission_denied`.
     Personal accounts and account-scoped keys are unaffected.
 
     Args:

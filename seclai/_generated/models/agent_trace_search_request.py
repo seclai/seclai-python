@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -20,6 +21,7 @@ class AgentTraceSearchRequest:
         run_status (None | str | Unset): Filter by run status.
         step_type (None | str | Unset): Filter by step type.
         top_n (int | Unset): Maximum number of results. Default: 10.
+        version_id (None | Unset | UUID): Only runs that started on this version (implies its agent).
     """
 
     query: str
@@ -27,6 +29,7 @@ class AgentTraceSearchRequest:
     run_status: None | str | Unset = UNSET
     step_type: None | str | Unset = UNSET
     top_n: int | Unset = 10
+    version_id: None | Unset | UUID = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +55,14 @@ class AgentTraceSearchRequest:
 
         top_n = self.top_n
 
+        version_id: None | str | Unset
+        if isinstance(self.version_id, Unset):
+            version_id = UNSET
+        elif isinstance(self.version_id, UUID):
+            version_id = str(self.version_id)
+        else:
+            version_id = self.version_id
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -67,6 +78,8 @@ class AgentTraceSearchRequest:
             field_dict["step_type"] = step_type
         if top_n is not UNSET:
             field_dict["top_n"] = top_n
+        if version_id is not UNSET:
+            field_dict["version_id"] = version_id
 
         return field_dict
 
@@ -104,12 +117,30 @@ class AgentTraceSearchRequest:
 
         top_n = d.pop("top_n", UNSET)
 
+        def _parse_version_id(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                version_id_type_0 = UUID(data)
+
+                return version_id_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        version_id = _parse_version_id(d.pop("version_id", UNSET))
+
         agent_trace_search_request = cls(
             query=query,
             agent_id=agent_id,
             run_status=run_status,
             step_type=step_type,
             top_n=top_n,
+            version_id=version_id,
         )
 
         agent_trace_search_request.additional_properties = d

@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 from uuid import UUID
 
@@ -39,11 +39,21 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError | None:
+) -> (
+    Any
+    | CancelExperimentResponse
+    | HTTPValidationError
+    | ServiceUnavailableError
+    | None
+):
     if response.status_code == 200:
         response_200 = CancelExperimentResponse.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
 
     if response.status_code == 422:
         response_422 = HTTPValidationError.from_dict(response.json())
@@ -63,7 +73,9 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError]:
+) -> Response[
+    Any | CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError
+]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -78,7 +90,9 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
-) -> Response[CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError]:
+) -> Response[
+    Any | CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError
+]:
     """Cancel Experiment Endpoint
 
      Cancel a running or pending model playground experiment.
@@ -92,6 +106,8 @@ def sync_detailed(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. The experiment must belong to the caller's
     account and, when the credential is bound to a user, to that user; otherwise 404.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
 
     Args:
         experiment_id (UUID):
@@ -103,7 +119,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError]
+        Response[Any | CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError]
     """
 
     kwargs = _get_kwargs(
@@ -125,7 +141,13 @@ def sync(
     client: AuthenticatedClient | Client,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
-) -> CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError | None:
+) -> (
+    Any
+    | CancelExperimentResponse
+    | HTTPValidationError
+    | ServiceUnavailableError
+    | None
+):
     """Cancel Experiment Endpoint
 
      Cancel a running or pending model playground experiment.
@@ -139,6 +161,8 @@ def sync(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. The experiment must belong to the caller's
     account and, when the credential is bound to a user, to that user; otherwise 404.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
 
     Args:
         experiment_id (UUID):
@@ -150,7 +174,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError
+        Any | CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError
     """
 
     return sync_detailed(
@@ -167,7 +191,9 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
-) -> Response[CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError]:
+) -> Response[
+    Any | CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError
+]:
     """Cancel Experiment Endpoint
 
      Cancel a running or pending model playground experiment.
@@ -181,6 +207,8 @@ async def asyncio_detailed(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. The experiment must belong to the caller's
     account and, when the credential is bound to a user, to that user; otherwise 404.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
 
     Args:
         experiment_id (UUID):
@@ -192,7 +220,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError]
+        Response[Any | CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError]
     """
 
     kwargs = _get_kwargs(
@@ -212,7 +240,13 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
-) -> CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError | None:
+) -> (
+    Any
+    | CancelExperimentResponse
+    | HTTPValidationError
+    | ServiceUnavailableError
+    | None
+):
     """Cancel Experiment Endpoint
 
      Cancel a running or pending model playground experiment.
@@ -226,6 +260,8 @@ async def asyncio(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. The experiment must belong to the caller's
     account and, when the credential is bound to a user, to that user; otherwise 404.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
 
     Args:
         experiment_id (UUID):
@@ -237,7 +273,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError
+        Any | CancelExperimentResponse | HTTPValidationError | ServiceUnavailableError
     """
 
     return (

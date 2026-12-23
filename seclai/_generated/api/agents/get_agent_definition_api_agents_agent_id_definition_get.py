@@ -16,6 +16,7 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     agent_id: str,
     *,
+    version_id: None | str | Unset = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -26,11 +27,23 @@ def _get_kwargs(
     if not isinstance(seclai_version, Unset):
         headers["Seclai-Version"] = seclai_version
 
+    params: dict[str, Any] = {}
+
+    json_version_id: None | str | Unset
+    if isinstance(version_id, Unset):
+        json_version_id = UNSET
+    else:
+        json_version_id = version_id
+    params["version_id"] = json_version_id
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/agents/{agent_id}/definition".format(
             agent_id=quote(str(agent_id), safe=""),
         ),
+        "params": params,
     }
 
     _kwargs["headers"] = headers
@@ -76,15 +89,16 @@ def sync_detailed(
     agent_id: str,
     *,
     client: AuthenticatedClient | Client,
+    version_id: None | str | Unset = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> Response[AgentDefinitionResponse | HTTPValidationError | ServiceUnavailableError]:
     """Get agent definition
 
-     Fetch the current agent definition from the main branch.
+     Fetch the latest agent definition from the main branch, or the version named by `version_id`.
 
-    The response includes `change_id` which must be provided when updating the definition (optimistic
-    locking).
+    The response includes `latest_change_id`, which must be provided as `expected_change_id` when
+    updating the definition (optimistic locking).
 
     The definition contains the agent's step workflow. Available step types:
     - `prompt_call`: Call an LLM with a prompt template
@@ -98,13 +112,14 @@ def sync_detailed(
     `evaluation_tier`, optional `expectation_config`)
     - `extract_data`: Progressively read and analyze large input
     - `extract_content`: Extract structured data (JSON, HTML, XML)
-    - `add_chat_turn` / `load_chat_history`: Record a turn or load running history from a conversation
-    memory bank
-    - `add_memory` / `search_memory` / `load_memory`: Write, semantic-search, or load entries on a
-    general memory bank
+    - `add_chat_turn` / `load_chat_history`: Record a turn or load the most recent turns from a
+    conversation memory bank
+    - `add_memory` / `search_memory` / `load_memory`: Write, semantic-search, or load the most recent
+    entries on a general memory bank
     - `send_email`: Send email with step output
     - `webhook_call`: POST data to an external URL
-    - `write_aws_s3_object`: Write output to S3
+    - `write_aws_s3_object`: Write output to your own S3 bucket through an IAM role you create
+    (`role_arn`; setup guide: https://seclai.com/docs/aws-s3-setup)
     - `call_agent`: Invoke another agent
     - `write_metadata`: Write a value to content metadata (for filtering/gates; content-triggered agents
     only. Fields: `metadata_key`, `content`)
@@ -149,6 +164,9 @@ def sync_detailed(
 
     Args:
         agent_id (str):
+        version_id (None | str | Unset): A version to read instead of the latest: a version ID, a
+            version tag, `live` or `latest`. Anything but `live` requires a plan with agent
+            versioning.
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -162,6 +180,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         agent_id=agent_id,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     )
@@ -177,15 +196,16 @@ def sync(
     agent_id: str,
     *,
     client: AuthenticatedClient | Client,
+    version_id: None | str | Unset = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> AgentDefinitionResponse | HTTPValidationError | ServiceUnavailableError | None:
     """Get agent definition
 
-     Fetch the current agent definition from the main branch.
+     Fetch the latest agent definition from the main branch, or the version named by `version_id`.
 
-    The response includes `change_id` which must be provided when updating the definition (optimistic
-    locking).
+    The response includes `latest_change_id`, which must be provided as `expected_change_id` when
+    updating the definition (optimistic locking).
 
     The definition contains the agent's step workflow. Available step types:
     - `prompt_call`: Call an LLM with a prompt template
@@ -199,13 +219,14 @@ def sync(
     `evaluation_tier`, optional `expectation_config`)
     - `extract_data`: Progressively read and analyze large input
     - `extract_content`: Extract structured data (JSON, HTML, XML)
-    - `add_chat_turn` / `load_chat_history`: Record a turn or load running history from a conversation
-    memory bank
-    - `add_memory` / `search_memory` / `load_memory`: Write, semantic-search, or load entries on a
-    general memory bank
+    - `add_chat_turn` / `load_chat_history`: Record a turn or load the most recent turns from a
+    conversation memory bank
+    - `add_memory` / `search_memory` / `load_memory`: Write, semantic-search, or load the most recent
+    entries on a general memory bank
     - `send_email`: Send email with step output
     - `webhook_call`: POST data to an external URL
-    - `write_aws_s3_object`: Write output to S3
+    - `write_aws_s3_object`: Write output to your own S3 bucket through an IAM role you create
+    (`role_arn`; setup guide: https://seclai.com/docs/aws-s3-setup)
     - `call_agent`: Invoke another agent
     - `write_metadata`: Write a value to content metadata (for filtering/gates; content-triggered agents
     only. Fields: `metadata_key`, `content`)
@@ -250,6 +271,9 @@ def sync(
 
     Args:
         agent_id (str):
+        version_id (None | str | Unset): A version to read instead of the latest: a version ID, a
+            version tag, `live` or `latest`. Anything but `live` requires a plan with agent
+            versioning.
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -264,6 +288,7 @@ def sync(
     return sync_detailed(
         agent_id=agent_id,
         client=client,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     ).parsed
@@ -273,15 +298,16 @@ async def asyncio_detailed(
     agent_id: str,
     *,
     client: AuthenticatedClient | Client,
+    version_id: None | str | Unset = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> Response[AgentDefinitionResponse | HTTPValidationError | ServiceUnavailableError]:
     """Get agent definition
 
-     Fetch the current agent definition from the main branch.
+     Fetch the latest agent definition from the main branch, or the version named by `version_id`.
 
-    The response includes `change_id` which must be provided when updating the definition (optimistic
-    locking).
+    The response includes `latest_change_id`, which must be provided as `expected_change_id` when
+    updating the definition (optimistic locking).
 
     The definition contains the agent's step workflow. Available step types:
     - `prompt_call`: Call an LLM with a prompt template
@@ -295,13 +321,14 @@ async def asyncio_detailed(
     `evaluation_tier`, optional `expectation_config`)
     - `extract_data`: Progressively read and analyze large input
     - `extract_content`: Extract structured data (JSON, HTML, XML)
-    - `add_chat_turn` / `load_chat_history`: Record a turn or load running history from a conversation
-    memory bank
-    - `add_memory` / `search_memory` / `load_memory`: Write, semantic-search, or load entries on a
-    general memory bank
+    - `add_chat_turn` / `load_chat_history`: Record a turn or load the most recent turns from a
+    conversation memory bank
+    - `add_memory` / `search_memory` / `load_memory`: Write, semantic-search, or load the most recent
+    entries on a general memory bank
     - `send_email`: Send email with step output
     - `webhook_call`: POST data to an external URL
-    - `write_aws_s3_object`: Write output to S3
+    - `write_aws_s3_object`: Write output to your own S3 bucket through an IAM role you create
+    (`role_arn`; setup guide: https://seclai.com/docs/aws-s3-setup)
     - `call_agent`: Invoke another agent
     - `write_metadata`: Write a value to content metadata (for filtering/gates; content-triggered agents
     only. Fields: `metadata_key`, `content`)
@@ -346,6 +373,9 @@ async def asyncio_detailed(
 
     Args:
         agent_id (str):
+        version_id (None | str | Unset): A version to read instead of the latest: a version ID, a
+            version tag, `live` or `latest`. Anything but `live` requires a plan with agent
+            versioning.
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -359,6 +389,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         agent_id=agent_id,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     )
@@ -372,15 +403,16 @@ async def asyncio(
     agent_id: str,
     *,
     client: AuthenticatedClient | Client,
+    version_id: None | str | Unset = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> AgentDefinitionResponse | HTTPValidationError | ServiceUnavailableError | None:
     """Get agent definition
 
-     Fetch the current agent definition from the main branch.
+     Fetch the latest agent definition from the main branch, or the version named by `version_id`.
 
-    The response includes `change_id` which must be provided when updating the definition (optimistic
-    locking).
+    The response includes `latest_change_id`, which must be provided as `expected_change_id` when
+    updating the definition (optimistic locking).
 
     The definition contains the agent's step workflow. Available step types:
     - `prompt_call`: Call an LLM with a prompt template
@@ -394,13 +426,14 @@ async def asyncio(
     `evaluation_tier`, optional `expectation_config`)
     - `extract_data`: Progressively read and analyze large input
     - `extract_content`: Extract structured data (JSON, HTML, XML)
-    - `add_chat_turn` / `load_chat_history`: Record a turn or load running history from a conversation
-    memory bank
-    - `add_memory` / `search_memory` / `load_memory`: Write, semantic-search, or load entries on a
-    general memory bank
+    - `add_chat_turn` / `load_chat_history`: Record a turn or load the most recent turns from a
+    conversation memory bank
+    - `add_memory` / `search_memory` / `load_memory`: Write, semantic-search, or load the most recent
+    entries on a general memory bank
     - `send_email`: Send email with step output
     - `webhook_call`: POST data to an external URL
-    - `write_aws_s3_object`: Write output to S3
+    - `write_aws_s3_object`: Write output to your own S3 bucket through an IAM role you create
+    (`role_arn`; setup guide: https://seclai.com/docs/aws-s3-setup)
     - `call_agent`: Invoke another agent
     - `write_metadata`: Write a value to content metadata (for filtering/gates; content-triggered agents
     only. Fields: `metadata_key`, `content`)
@@ -445,6 +478,9 @@ async def asyncio(
 
     Args:
         agent_id (str):
+        version_id (None | str | Unset): A version to read instead of the latest: a version ID, a
+            version tag, `live` or `latest`. Anything but `live` requires a plan with agent
+            versioning.
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -460,6 +496,7 @@ async def asyncio(
         await asyncio_detailed(
             agent_id=agent_id,
             client=client,
+            version_id=version_id,
             x_account_id=x_account_id,
             seclai_version=seclai_version,
         )

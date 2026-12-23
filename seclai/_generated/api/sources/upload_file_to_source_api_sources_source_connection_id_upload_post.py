@@ -164,7 +164,7 @@ def sync_detailed(
     - `video/x-msvideo`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - If the uploaded file's content type is `application/octet-stream`, the server attempts to infer
     the type from the file extension.
@@ -310,7 +310,7 @@ def sync(
     - `video/x-msvideo`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - If the uploaded file's content type is `application/octet-stream`, the server attempts to infer
     the type from the file extension.
@@ -451,7 +451,7 @@ async def asyncio_detailed(
     - `video/x-msvideo`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - If the uploaded file's content type is `application/octet-stream`, the server attempts to infer
     the type from the file extension.
@@ -595,7 +595,7 @@ async def asyncio(
     - `video/x-msvideo`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - If the uploaded file's content type is `application/octet-stream`, the server attempts to infer
     the type from the file extension.
