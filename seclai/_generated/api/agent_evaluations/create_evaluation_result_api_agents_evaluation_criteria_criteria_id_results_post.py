@@ -91,9 +91,10 @@ def sync_detailed(
      Record an evaluation result for a criteria.
 
     Use this endpoint to push results from external test harnesses, CI/CD
-    pipelines, or custom evaluation logic.  Each result is linked to an
-    agent run and optionally a specific step run. From Seclai-Version 2026-11-04
-    `retry_triggered: true` returns 400: evaluations never retry a step.
+    pipelines, or custom evaluation logic.  Each result is linked to a
+    run of the criteria's agent and optionally a specific step run. From
+    Seclai-Version 2026-11-04 `retry_triggered: true` returns 400: evaluations
+    never retry a step.
 
     Args:
         criteria_id (str):
@@ -136,9 +137,10 @@ def sync(
      Record an evaluation result for a criteria.
 
     Use this endpoint to push results from external test harnesses, CI/CD
-    pipelines, or custom evaluation logic.  Each result is linked to an
-    agent run and optionally a specific step run. From Seclai-Version 2026-11-04
-    `retry_triggered: true` returns 400: evaluations never retry a step.
+    pipelines, or custom evaluation logic.  Each result is linked to a
+    run of the criteria's agent and optionally a specific step run. From
+    Seclai-Version 2026-11-04 `retry_triggered: true` returns 400: evaluations
+    never retry a step.
 
     Args:
         criteria_id (str):
@@ -176,9 +178,10 @@ async def asyncio_detailed(
      Record an evaluation result for a criteria.
 
     Use this endpoint to push results from external test harnesses, CI/CD
-    pipelines, or custom evaluation logic.  Each result is linked to an
-    agent run and optionally a specific step run. From Seclai-Version 2026-11-04
-    `retry_triggered: true` returns 400: evaluations never retry a step.
+    pipelines, or custom evaluation logic.  Each result is linked to a
+    run of the criteria's agent and optionally a specific step run. From
+    Seclai-Version 2026-11-04 `retry_triggered: true` returns 400: evaluations
+    never retry a step.
 
     Args:
         criteria_id (str):
@@ -219,9 +222,10 @@ async def asyncio(
      Record an evaluation result for a criteria.
 
     Use this endpoint to push results from external test harnesses, CI/CD
-    pipelines, or custom evaluation logic.  Each result is linked to an
-    agent run and optionally a specific step run. From Seclai-Version 2026-11-04
-    `retry_triggered: true` returns 400: evaluations never retry a step.
+    pipelines, or custom evaluation logic.  Each result is linked to a
+    run of the criteria's agent and optionally a specific step run. From
+    Seclai-Version 2026-11-04 `retry_triggered: true` returns 400: evaluations
+    never retry a step.
 
     Args:
         criteria_id (str):

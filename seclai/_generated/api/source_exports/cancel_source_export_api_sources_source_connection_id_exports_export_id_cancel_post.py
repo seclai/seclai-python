@@ -90,7 +90,7 @@ def sync_detailed(
 
      Cancel a pending or running export.  The background task will stop at the next chunk boundary.
     Completed, failed, expired, or already-cancelled exports cannot be cancelled.  On an organization
-    account, a key bound to a user must belong to an owner or administrator; a viewer's key is refused
+    account, a key bound to a user must belong to an owner or administrator; a member's key is refused
     with 403 `permission_denied`. Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -133,7 +133,7 @@ def sync(
 
      Cancel a pending or running export.  The background task will stop at the next chunk boundary.
     Completed, failed, expired, or already-cancelled exports cannot be cancelled.  On an organization
-    account, a key bound to a user must belong to an owner or administrator; a viewer's key is refused
+    account, a key bound to a user must belong to an owner or administrator; a member's key is refused
     with 403 `permission_denied`. Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -171,7 +171,7 @@ async def asyncio_detailed(
 
      Cancel a pending or running export.  The background task will stop at the next chunk boundary.
     Completed, failed, expired, or already-cancelled exports cannot be cancelled.  On an organization
-    account, a key bound to a user must belong to an owner or administrator; a viewer's key is refused
+    account, a key bound to a user must belong to an owner or administrator; a member's key is refused
     with 403 `permission_denied`. Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -212,7 +212,7 @@ async def asyncio(
 
      Cancel a pending or running export.  The background task will stop at the next chunk boundary.
     Completed, failed, expired, or already-cancelled exports cannot be cancelled.  On an organization
-    account, a key bound to a user must belong to an owner or administrator; a viewer's key is refused
+    account, a key bound to a user must belong to an owner or administrator; a member's key is refused
     with 403 `permission_denied`. Personal accounts and account-scoped keys are unaffected.
 
     Args:

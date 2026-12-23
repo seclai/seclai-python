@@ -99,6 +99,8 @@ def sync_detailed(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. You can only cancel runs belonging to your
     account.
+    - A key bound to a user who is not an owner or administrator of the account cancels only runs that
+    user started; any other is refused with 403 `permission_denied`.
 
     Args:
         run_id (str):
@@ -153,6 +155,8 @@ def sync(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. You can only cancel runs belonging to your
     account.
+    - A key bound to a user who is not an owner or administrator of the account cancels only runs that
+    user started; any other is refused with 403 `permission_denied`.
 
     Args:
         run_id (str):
@@ -202,6 +206,8 @@ async def asyncio_detailed(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. You can only cancel runs belonging to your
     account.
+    - A key bound to a user who is not an owner or administrator of the account cancels only runs that
+    user started; any other is refused with 403 `permission_denied`.
 
     Args:
         run_id (str):
@@ -254,6 +260,8 @@ async def asyncio(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. You can only cancel runs belonging to your
     account.
+    - A key bound to a user who is not an owner or administrator of the account cancels only runs that
+    user started; any other is refused with 403 `permission_denied`.
 
     Args:
         run_id (str):

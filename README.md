@@ -253,6 +253,8 @@ client decodes:
 | `2026-11-09` | `list_agent_examples()` reads `query` as what the agent should do and ranks entries by how well they match its words and meaning, best first, rather than listing only entries containing every word; a query of several words that are all filler ("create an agent") counts as no query |
 | `2026-11-14` | `run_agent()`, `run_streaming_agent()` and the helpers built on them answer 409 and start no run for an agent whose definition fails to validate, rather than returning the run already failed with the validation error as its cause |
 | `2026-11-19` | `create_alert_config()` accepts the agent alert type `step_failure_continued` |
+| `2026-12-04` | `get_non_manual_evaluation_summary()` refuses a `start_date` after `end_date`, or after today (UTC) when `end_date` is omitted, with a 400, rather than returning an all-zero summary |
+| `2026-12-05` | `update_agent_definition()`, and an `agent_definition` import that carries no `exported_at`, are refused when they newly enable provider tools, media generation or a cloud drive on a `prompt_call` whose model has no tool use, rather than saved; `list_models()` and `get_model()` list no tools for such a model |
 
 Moving to a later version can still change a value your code branches on, or
 reject a request that used to work. From `2026-10-05`, a content item held for
@@ -271,7 +273,10 @@ requests that were accepted before into 400s: declare metadata keys with
 `set_metadata_keys()` before referencing them. From `2026-11-08`, code that
 reads `failed` to find cancelled runs must also read `cancelled`, and from
 `2026-11-14` starting a run of an agent with an invalid definition raises
-`SeclaiAPIStatusError` with status 409 instead of returning a failed run. Passing
+`SeclaiAPIStatusError` with status 409 instead of returning a failed run.
+`2026-12-04` refuses an out-of-order date range, and `2026-12-05` refuses
+provider tools, media generation and cloud drives on a model without tool use;
+earlier versions accept them. Passing
 `api_version=LATEST_API_VERSION` opts into all of these at once.
 
 ## Resources
@@ -305,8 +310,8 @@ client.delete_agent("agent_id")
 # Definition (step workflow)
 definition = client.get_agent_definition("agent_id")
 client.update_agent_definition("agent_id", {
-    "change_id": definition["change_id"],
-    "steps": [{"type": "llm", "config": {}}],
+    "expected_change_id": definition["latest_change_id"],  # 409 if a newer one exists
+    "definition": definition["definition"],  # edited
 })
 
 # Export / import an agent
@@ -332,6 +337,59 @@ imported = client.create_agent({
 client.update_agent("agent_id", {"max_runs_per_day": 100})
 client.update_agent("agent_id", {"set_max_runs_per_day": True})
 ```
+
+### Agent versions
+
+Saving an agent's steps, the trigger settings a run reads (its input, metadata,
+declared metadata keys and attachments, and Slack form and reply settings) or its
+model upgrade and rollback settings makes a version. The live one runs when a
+caller names none. Listing, promoting and tagging versions, naming one other
+than `"live"` to run or read, and saving with `auto_promote` off need a plan with
+agent versioning; the API answers 403 without one.
+
+```python
+from seclai._generated.models.agent_run_request import AgentRunRequest
+
+versions = client.list_agent_versions("agent_id")
+for v in versions.data:
+    print(v.id, v.is_live, v.is_latest, v.tags)
+
+# Save a draft: the new version is the latest, and the live one does not change
+definition = client.get_agent_definition("agent_id")
+draft = client.update_agent_definition("agent_id", {
+    "expected_change_id": definition["latest_change_id"],
+    "definition": definition["definition"],  # edited
+    "auto_promote": False,
+})
+
+# Run it by version ID, tag, "latest" or "live"
+client.set_agent_version_tag("agent_id", "staging", draft["change_id"])
+run = client.run_agent("agent_id", AgentRunRequest(input_="Hello", version_id="staging"))
+runs = client.list_agent_runs("agent_id", version_id=draft["change_id"])
+
+# Make it live. `warnings` lists what it leaves uncovered or broken
+promoted = client.promote_agent_version("agent_id", draft["change_id"])
+print(promoted.live_version_id, promoted.warnings)
+
+client.remove_agent_version_tag("agent_id", "staging")
+history = client.list_agent_version_history("agent_id")  # moves of live and of tags
+names = client.list_version_tag_names()  # tag names used across the account
+```
+
+`get_agent_definition()` takes a version ID, a tag, `"live"` or `"latest"` as
+`version_id`. The filters on `list_agent_runs()`, `list_evaluation_results()`,
+`list_agent_evaluation_results()`, `list_evaluation_runs()`, `list_alerts()` and
+`search_agent_runs()` take a version ID only, and work on any plan.
+
+`set_accepted_attachments()` and `set_metadata_keys()` take `auto_promote` and
+`expected_change_id` as arguments, and `update_agent()` and
+`set_slack_trigger_config()` as keys of the body. There `auto_promote=False`
+requires `expected_change_id`. They govern only the settings a version holds:
+an agent's name, description and run limits, and a Slack trigger's alias, scope,
+channels, DMs, activation and turns, take effect at once either way.
+
+The typed responses hold `change_id` as a `UUID`. The SDK's own arguments take
+one as it is; in a dict body or an `AgentRunRequest`, pass `str(change_id)`.
 
 ### Agent examples
 

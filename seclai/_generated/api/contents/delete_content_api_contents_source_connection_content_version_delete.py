@@ -93,7 +93,7 @@ def sync_detailed(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. You can only delete content belonging to your
     account.
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
 
     Args:
@@ -139,7 +139,7 @@ def sync(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. You can only delete content belonging to your
     account.
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
 
     Args:
@@ -180,7 +180,7 @@ async def asyncio_detailed(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. You can only delete content belonging to your
     account.
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
 
     Args:
@@ -224,7 +224,7 @@ async def asyncio(
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. You can only delete content belonging to your
     account.
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
 
     Args:

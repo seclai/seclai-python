@@ -82,9 +82,10 @@ def sync_detailed(
     """Delete a cloud-drive connection
 
      Soft-delete a connection and clear its tokens. Refused with **409** while anything still depends on
-    it — a live agent trigger, or a `cloud_drive` content source ingesting into a knowledge base. `GET
-    /{connection_id}/agents` shows which agents reference it, but does NOT list content sources, so
-    treat the 409 as the authoritative check rather than a clean /agents response.
+    it — a trigger of an agent that exists or was archived by a plan downgrade, or a `cloud_drive`
+    content source ingesting into a knowledge base. `GET /{connection_id}/agents` shows which agents
+    reference it, but does NOT list content sources or archived agents, so treat the 409 as the
+    authoritative check rather than a clean /agents response.
 
     Requires an API key or OAuth token scoped to the account. Cloud-drive secrets are never returned.
 
@@ -124,9 +125,10 @@ def sync(
     """Delete a cloud-drive connection
 
      Soft-delete a connection and clear its tokens. Refused with **409** while anything still depends on
-    it — a live agent trigger, or a `cloud_drive` content source ingesting into a knowledge base. `GET
-    /{connection_id}/agents` shows which agents reference it, but does NOT list content sources, so
-    treat the 409 as the authoritative check rather than a clean /agents response.
+    it — a trigger of an agent that exists or was archived by a plan downgrade, or a `cloud_drive`
+    content source ingesting into a knowledge base. `GET /{connection_id}/agents` shows which agents
+    reference it, but does NOT list content sources or archived agents, so treat the 409 as the
+    authoritative check rather than a clean /agents response.
 
     Requires an API key or OAuth token scoped to the account. Cloud-drive secrets are never returned.
 
@@ -161,9 +163,10 @@ async def asyncio_detailed(
     """Delete a cloud-drive connection
 
      Soft-delete a connection and clear its tokens. Refused with **409** while anything still depends on
-    it — a live agent trigger, or a `cloud_drive` content source ingesting into a knowledge base. `GET
-    /{connection_id}/agents` shows which agents reference it, but does NOT list content sources, so
-    treat the 409 as the authoritative check rather than a clean /agents response.
+    it — a trigger of an agent that exists or was archived by a plan downgrade, or a `cloud_drive`
+    content source ingesting into a knowledge base. `GET /{connection_id}/agents` shows which agents
+    reference it, but does NOT list content sources or archived agents, so treat the 409 as the
+    authoritative check rather than a clean /agents response.
 
     Requires an API key or OAuth token scoped to the account. Cloud-drive secrets are never returned.
 
@@ -201,9 +204,10 @@ async def asyncio(
     """Delete a cloud-drive connection
 
      Soft-delete a connection and clear its tokens. Refused with **409** while anything still depends on
-    it — a live agent trigger, or a `cloud_drive` content source ingesting into a knowledge base. `GET
-    /{connection_id}/agents` shows which agents reference it, but does NOT list content sources, so
-    treat the 409 as the authoritative check rather than a clean /agents response.
+    it — a trigger of an agent that exists or was archived by a plan downgrade, or a `cloud_drive`
+    content source ingesting into a knowledge base. `GET /{connection_id}/agents` shows which agents
+    reference it, but does NOT list content sources or archived agents, so treat the 409 as the
+    authoritative check rather than a clean /agents response.
 
     Requires an API key or OAuth token scoped to the account. Cloud-drive secrets are never returned.
 

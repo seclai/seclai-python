@@ -175,7 +175,7 @@ def sync_detailed(
     - `video/x-msvideo`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - The replacement is indexed in the background. This `SourceConnectionContentVersion` ID keeps
     working, and reads return the previous content until indexing finishes; poll
@@ -312,7 +312,7 @@ def sync(
     - `video/x-msvideo`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - The replacement is indexed in the background. This `SourceConnectionContentVersion` ID keeps
     working, and reads return the previous content until indexing finishes; poll
@@ -444,7 +444,7 @@ async def asyncio_detailed(
     - `video/x-msvideo`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - The replacement is indexed in the background. This `SourceConnectionContentVersion` ID keeps
     working, and reads return the previous content until indexing finishes; poll
@@ -579,7 +579,7 @@ async def asyncio(
     - `video/x-msvideo`
 
     Notes:
-    - A key bound to a user must belong to an owner or administrator of the account; a viewer's key is
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
     refused with 403 `permission_denied`. Account-scoped keys carry no user and are unaffected.
     - The replacement is indexed in the background. This `SourceConnectionContentVersion` ID keeps
     working, and reads return the previous content until indexing finishes; poll

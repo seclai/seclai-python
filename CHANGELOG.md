@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.12.0] - 2026-12-22
+
+### Changed
+
+- Sync the bundled OpenAPI spec, adding 5 paths and 11 schemas. The generated models gain `version_id`, `version_named`, `version_tag` and `version_was_live` on `AgentRunResponse`; `latest_change_id`, `live_change_id` and `run_settings` on `AgentDefinitionResponse`; and `change_id`, `live_change_id` and `version_warnings` on `AgentSummaryResponse`, `AcceptedAttachmentsResponse`, `MetadataKeysResponse` and `SlackTriggerConfigApiResponse`
+- Move `LATEST_API_VERSION` to `2026-12-05`. A client built with `api_version=LATEST_API_VERSION` also opts into `2026-12-04` and `2026-12-05`: `get_non_manual_evaluation_summary()` raises `SeclaiAPIStatusError` with status 400 for a `start_date` after `end_date`, or after today (UTC) when `end_date` is omitted, rather than returning an all-zero summary; `update_agent_definition()`, and an `agent_definition` import that carries no `exported_at`, are refused when they newly enable provider tools, media generation or a cloud drive on a `prompt_call` whose model has no tool use, where older versions save them; and `list_models()` and `get_model()` list no tools for such a model
+- Note API behavior that changed on every API version, whatever `Seclai-Version` a client sends: an API key bound to an organization member (formerly viewer) is refused with a 403 by `remove_agent_email_optout()`, `accept_governance_ai_plan()`, `decline_governance_ai_plan()`, `mark_model_alert_read()`, `mark_all_model_alerts_read()`, `create_experiment()`, `cancel_experiment()` and `delete_experiment()`; `cancel_agent_run()` with such a key now cancels a run that member started, where it was refused for every run, and is still refused with a 403 for any other; `create_experiment()` answers 429 when 10 experiments (3 on a trial) are already pending or running across the account and the organizations it pays for; `update_agent_definition()` also answers 409 when a newer version changed only a trigger's settings; and an agent-definition write is refused when it newly enables, on a `prompt_call`, built-in tools its model cannot use because it has no tool use, or, on a model with tool use, a provider tool the model does not support, alone or beside the step's other tools
+
+### Added
+
+- Add `list_agent_versions()`, `promote_agent_version()` and `list_agent_version_history()` to list an agent's versions, make one live, and list the moves of its live version and tags, returning `AgentVersionListResponse`, `AgentVersionPromoteResponse` and `AgentVersionLedgerResponse`. They, the tag methods below, naming a version other than `live` to run or read, and saving with `auto_promote` off require a plan with agent versioning; the API answers 403 without one
+- Add `set_agent_version_tag()`, `remove_agent_version_tag()` and `list_version_tag_names()` to name a version with a tag such as `prod`, move or remove the tag, and list the names the account uses
+- Accept `version_id` in the bodies of `run_agent()`, `run_streaming_agent()` and the helpers built on them, to run a version ID, a tag or `latest` instead of the live version, and as an option of `get_agent_definition()`, to read one
+- Add the `version_id` filter to `list_agent_runs()`, `list_evaluation_results()`, `list_agent_evaluation_results()`, `list_evaluation_runs()` and `list_alerts()`, and as a key of the `search_agent_runs()` body, to keep only what ran on one version
+- Add `auto_promote` and `expected_change_id` to `set_accepted_attachments()` and `set_metadata_keys()`, and as keys of the `update_agent()` and `set_slack_trigger_config()` bodies, to save a change to what a version holds without making it live, and to refuse it when a newer version exists. A version holds the workflow, the trigger settings a run reads and the model upgrade and rollback settings; other fields of those bodies, such as an agent's name or a Slack alias, take effect at once. `update_agent_definition()` accepts `auto_promote` as well
+- Add `ApiVersion` members for `2026-12-04` and `2026-12-05`, so each can be selected without `allow_unknown_api_version`
+
+### Fixed
+
+- Document the `update_agent_definition()` body as the API takes it: `definition` and `expected_change_id`, the `latest_change_id` from `get_agent_definition()`. The docstring and the README named `change_id`
+
 ## [1.11.1] - 2026-11-27
 
 ### Changed
@@ -325,6 +346,7 @@ _Stable release. Packaging, CI, and documentation deployment only; no API change
 
 _Initial release._
 
+[1.12.0]: https://github.com/seclai/seclai-python/releases/tag/1.12.0
 [1.11.1]: https://github.com/seclai/seclai-python/releases/tag/1.11.1
 [1.11.0]: https://github.com/seclai/seclai-python/releases/tag/1.11.0
 [1.10.0]: https://github.com/seclai/seclai-python/releases/tag/1.10.0

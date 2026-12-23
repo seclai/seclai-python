@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -35,12 +36,17 @@ class UpdateAgentRequest:
             echo of the supplied payload.
         apply_import_run_limits (bool | Unset): With `agent_definition`, also replace the agent's run limits with the
             payload's (a null there removes a limit). Off by default: the agent keeps its limits. Default: False.
+        auto_promote (bool | Unset): Whether the saved version becomes live at once. False saves it as the latest
+            version without changing what runs; requires a plan with agent versioning and an `expected_change_id`. Default:
+            True.
         default_evaluation_tier (None | str | Unset): Default evaluation tier: 'fast', 'balanced', or 'thorough'.
         description (None | str | Unset): New description for the agent.
         entity_remap (None | Unset | UpdateAgentRequestEntityRemapType0): Optional UUID-substitution map applied to the
             imported workflow before save (same shape as on POST /agents).
         evaluation_mode (None | str | Unset): Evaluation mode: 'output_expectation' or 'sample_and_flag'. From Seclai-
             Version 2026-11-04 'eval_and_retry' returns 400; earlier versions store it as 'sample_and_flag'.
+        expected_change_id (None | Unset | UUID): The latest version this change is based on, for optimistic locking.
+            Omitted, the change is made to the live version and made live.
         max_credits_per_period (float | None | Unset): Credit limit per billing period of the paying account: once
             reached, runs stop at their next step and new runs are refused.
         max_credits_per_run (float | None | Unset): Credit limit per run: a run that reaches it is stopped before its
@@ -53,8 +59,7 @@ class UpdateAgentRequest:
         prompt_model_auto_rollback_enabled (bool | None | Unset): Enable or disable automatic rollback for upgraded
             models.
         prompt_model_auto_rollback_triggers (list[str] | None | Unset): Failure signals that trigger rollback:
-            governance_flag, governance_block, agent_run_failed. agent_eval_fail is accepted and never fires; in the list, a
-            run with a failed evaluation is never picked as the rollback target.
+            governance_flag, governance_block, agent_run_failed. agent_eval_fail is accepted and never fires.
         prompt_model_auto_upgrade_strategy (None | PromptModelAutoUpgradeStrategy | Unset): Auto-upgrade strategy: none,
             early_adopter, middle_of_road, cautious_adopter.
         retry_on_failure (bool | None | Unset): Deprecated: accepted and has no effect.
@@ -79,10 +84,12 @@ class UpdateAgentRequest:
 
     agent_definition: None | Unset | UpdateAgentRequestAgentDefinitionType0 = UNSET
     apply_import_run_limits: bool | Unset = False
+    auto_promote: bool | Unset = True
     default_evaluation_tier: None | str | Unset = UNSET
     description: None | str | Unset = UNSET
     entity_remap: None | Unset | UpdateAgentRequestEntityRemapType0 = UNSET
     evaluation_mode: None | str | Unset = UNSET
+    expected_change_id: None | Unset | UUID = UNSET
     max_credits_per_period: float | None | Unset = UNSET
     max_credits_per_run: float | None | Unset = UNSET
     max_retries: int | None | Unset = UNSET
@@ -128,6 +135,8 @@ class UpdateAgentRequest:
 
         apply_import_run_limits = self.apply_import_run_limits
 
+        auto_promote = self.auto_promote
+
         default_evaluation_tier: None | str | Unset
         if isinstance(self.default_evaluation_tier, Unset):
             default_evaluation_tier = UNSET
@@ -153,6 +162,14 @@ class UpdateAgentRequest:
             evaluation_mode = UNSET
         else:
             evaluation_mode = self.evaluation_mode
+
+        expected_change_id: None | str | Unset
+        if isinstance(self.expected_change_id, Unset):
+            expected_change_id = UNSET
+        elif isinstance(self.expected_change_id, UUID):
+            expected_change_id = str(self.expected_change_id)
+        else:
+            expected_change_id = self.expected_change_id
 
         max_credits_per_period: float | None | Unset
         if isinstance(self.max_credits_per_period, Unset):
@@ -266,6 +283,8 @@ class UpdateAgentRequest:
             field_dict["agent_definition"] = agent_definition
         if apply_import_run_limits is not UNSET:
             field_dict["apply_import_run_limits"] = apply_import_run_limits
+        if auto_promote is not UNSET:
+            field_dict["auto_promote"] = auto_promote
         if default_evaluation_tier is not UNSET:
             field_dict["default_evaluation_tier"] = default_evaluation_tier
         if description is not UNSET:
@@ -274,6 +293,8 @@ class UpdateAgentRequest:
             field_dict["entity_remap"] = entity_remap
         if evaluation_mode is not UNSET:
             field_dict["evaluation_mode"] = evaluation_mode
+        if expected_change_id is not UNSET:
+            field_dict["expected_change_id"] = expected_change_id
         if max_credits_per_period is not UNSET:
             field_dict["max_credits_per_period"] = max_credits_per_period
         if max_credits_per_run is not UNSET:
@@ -362,6 +383,8 @@ class UpdateAgentRequest:
 
         apply_import_run_limits = d.pop("apply_import_run_limits", UNSET)
 
+        auto_promote = d.pop("auto_promote", UNSET)
+
         def _parse_default_evaluation_tier(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -409,6 +432,25 @@ class UpdateAgentRequest:
             return cast(None | str | Unset, data)
 
         evaluation_mode = _parse_evaluation_mode(d.pop("evaluation_mode", UNSET))
+
+        def _parse_expected_change_id(data: object) -> None | Unset | UUID:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                expected_change_id_type_0 = UUID(data)
+
+                return expected_change_id_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UUID, data)
+
+        expected_change_id = _parse_expected_change_id(
+            d.pop("expected_change_id", UNSET)
+        )
 
         def _parse_max_credits_per_period(data: object) -> float | None | Unset:
             if data is None:
@@ -587,10 +629,12 @@ class UpdateAgentRequest:
         update_agent_request = cls(
             agent_definition=agent_definition,
             apply_import_run_limits=apply_import_run_limits,
+            auto_promote=auto_promote,
             default_evaluation_tier=default_evaluation_tier,
             description=description,
             entity_remap=entity_remap,
             evaluation_mode=evaluation_mode,
+            expected_change_id=expected_change_id,
             max_credits_per_period=max_credits_per_period,
             max_credits_per_run=max_credits_per_run,
             max_retries=max_retries,

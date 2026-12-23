@@ -43,6 +43,10 @@ def _parse_response(
         response_204 = cast(Any, None)
         return response_204
 
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
     if response.status_code == 422:
         response_422 = HTTPValidationError.from_dict(response.json())
 
@@ -83,6 +87,8 @@ def sync_detailed(
 
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. The alert must belong to the caller's account.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
 
     Args:
         alert_id (UUID):
@@ -123,6 +129,8 @@ def sync(
 
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. The alert must belong to the caller's account.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
 
     Args:
         alert_id (UUID):
@@ -158,6 +166,8 @@ async def asyncio_detailed(
 
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. The alert must belong to the caller's account.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
 
     Args:
         alert_id (UUID):
@@ -196,6 +206,8 @@ async def asyncio(
 
     Auth & scoping:
     - Requires `X-API-Key` header or OAuth Bearer token. The alert must belong to the caller's account.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
 
     Args:
         alert_id (UUID):

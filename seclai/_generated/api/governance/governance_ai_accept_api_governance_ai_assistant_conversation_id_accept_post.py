@@ -102,7 +102,8 @@ def sync_detailed(
      Execute the proposed policy changes from a governance AI assistant conversation. Each action is
     applied in order and results are returned.
 
-    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access.
+    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access. The key's user must
+    be an owner or administrator of the account; a member's key is refused with 403 `permission_denied`.
 
     Args:
         conversation_id (UUID):
@@ -148,7 +149,8 @@ def sync(
      Execute the proposed policy changes from a governance AI assistant conversation. Each action is
     applied in order and results are returned.
 
-    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access.
+    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access. The key's user must
+    be an owner or administrator of the account; a member's key is refused with 403 `permission_denied`.
 
     Args:
         conversation_id (UUID):
@@ -185,7 +187,8 @@ async def asyncio_detailed(
      Execute the proposed policy changes from a governance AI assistant conversation. Each action is
     applied in order and results are returned.
 
-    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access.
+    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access. The key's user must
+    be an owner or administrator of the account; a member's key is refused with 403 `permission_denied`.
 
     Args:
         conversation_id (UUID):
@@ -229,7 +232,8 @@ async def asyncio(
      Execute the proposed policy changes from a governance AI assistant conversation. Each action is
     applied in order and results are returned.
 
-    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access.
+    Auth: requires `X-API-Key` header or OAuth Bearer token with governance access. The key's user must
+    be an owner or administrator of the account; a member's key is refused with 403 `permission_denied`.
 
     Args:
         conversation_id (UUID):

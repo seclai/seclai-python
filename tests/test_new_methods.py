@@ -209,8 +209,13 @@ class TestAgentDefinitions:
             return _json_response({"steps": [{"type": "llm"}]})
 
         client = _sync_client(handler)
-        body = {"change_id": "c1", "steps": [{"type": "llm"}]}
+        body = {
+            "expected_change_id": "c1",
+            "definition": {"steps": []},
+            "auto_promote": False,
+        }
         client.update_agent_definition("a1", body)
+        assert seen["body"] == body
         assert seen["method"] == "PUT"
         assert seen["path"] == "/agents/a1/definition"
 
@@ -4847,10 +4852,10 @@ _INSUFFICIENT_CREDITS_402 = {
 }
 
 
-class TestLatestApiVersion20261119:
-    def test_latest_is_2026_11_19(self) -> None:
+class TestLatestApiVersion20261205:
+    def test_latest_is_2026_12_05(self) -> None:
         assert (
-            seclai_versions.LATEST_API_VERSION is seclai_versions.ApiVersion.V2026_11_19
+            seclai_versions.LATEST_API_VERSION is seclai_versions.ApiVersion.V2026_12_05
         )
 
     def test_latest_is_sent_as_the_header(self) -> None:
@@ -4862,7 +4867,7 @@ class TestLatestApiVersion20261119:
 
         client = _sync_client(handler, api_version=seclai_versions.LATEST_API_VERSION)
         client.list_agents()
-        assert seen["version"] == "2026-11-19"
+        assert seen["version"] == "2026-12-05"
 
 
 class TestInsufficientCredits402:

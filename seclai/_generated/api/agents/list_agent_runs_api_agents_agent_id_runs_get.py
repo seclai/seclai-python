@@ -22,6 +22,7 @@ def _get_kwargs(
     page: int | Unset = 1,
     limit: int | Unset = 50,
     status: None | PendingProcessingCompletedFailedStatus | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -46,6 +47,15 @@ def _get_kwargs(
     else:
         json_status = status
     params["status"] = json_status
+
+    json_version_id: None | str | Unset
+    if isinstance(version_id, Unset):
+        json_version_id = UNSET
+    elif isinstance(version_id, UUID):
+        json_version_id = str(version_id)
+    else:
+        json_version_id = version_id
+    params["version_id"] = json_version_id
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -103,6 +113,7 @@ def sync_detailed(
     page: int | Unset = 1,
     limit: int | Unset = 50,
     status: None | PendingProcessingCompletedFailedStatus | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> Response[AgentRunListResponse | HTTPValidationError | ServiceUnavailableError]:
@@ -126,6 +137,7 @@ def sync_detailed(
         page (int | Unset): Page number Default: 1.
         limit (int | Unset): Items per page Default: 50.
         status (None | PendingProcessingCompletedFailedStatus | Unset): Filter runs by status
+        version_id (None | Unset | UUID): Only runs that started on this version of the agent
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -142,6 +154,7 @@ def sync_detailed(
         page=page,
         limit=limit,
         status=status,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     )
@@ -160,6 +173,7 @@ def sync(
     page: int | Unset = 1,
     limit: int | Unset = 50,
     status: None | PendingProcessingCompletedFailedStatus | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> AgentRunListResponse | HTTPValidationError | ServiceUnavailableError | None:
@@ -183,6 +197,7 @@ def sync(
         page (int | Unset): Page number Default: 1.
         limit (int | Unset): Items per page Default: 50.
         status (None | PendingProcessingCompletedFailedStatus | Unset): Filter runs by status
+        version_id (None | Unset | UUID): Only runs that started on this version of the agent
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -200,6 +215,7 @@ def sync(
         page=page,
         limit=limit,
         status=status,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     ).parsed
@@ -212,6 +228,7 @@ async def asyncio_detailed(
     page: int | Unset = 1,
     limit: int | Unset = 50,
     status: None | PendingProcessingCompletedFailedStatus | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> Response[AgentRunListResponse | HTTPValidationError | ServiceUnavailableError]:
@@ -235,6 +252,7 @@ async def asyncio_detailed(
         page (int | Unset): Page number Default: 1.
         limit (int | Unset): Items per page Default: 50.
         status (None | PendingProcessingCompletedFailedStatus | Unset): Filter runs by status
+        version_id (None | Unset | UUID): Only runs that started on this version of the agent
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -251,6 +269,7 @@ async def asyncio_detailed(
         page=page,
         limit=limit,
         status=status,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     )
@@ -267,6 +286,7 @@ async def asyncio(
     page: int | Unset = 1,
     limit: int | Unset = 50,
     status: None | PendingProcessingCompletedFailedStatus | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> AgentRunListResponse | HTTPValidationError | ServiceUnavailableError | None:
@@ -290,6 +310,7 @@ async def asyncio(
         page (int | Unset): Page number Default: 1.
         limit (int | Unset): Items per page Default: 50.
         status (None | PendingProcessingCompletedFailedStatus | Unset): Filter runs by status
+        version_id (None | Unset | UUID): Only runs that started on this version of the agent
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -308,6 +329,7 @@ async def asyncio(
             page=page,
             limit=limit,
             status=status,
+            version_id=version_id,
             x_account_id=x_account_id,
             seclai_version=seclai_version,
         )

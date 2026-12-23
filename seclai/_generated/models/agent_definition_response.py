@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from ..models.agent_definition_response_warnings_type_0_item import (
         AgentDefinitionResponseWarningsType0Item,
     )
+    from ..models.run_settings_response import RunSettingsResponse
 
 
 T = TypeVar("T", bound="AgentDefinitionResponse")
@@ -24,13 +25,18 @@ T = TypeVar("T", bound="AgentDefinitionResponse")
 class AgentDefinitionResponse:
     """
     Attributes:
-        change_id (str): Current change ID (use as expected_change_id when updating).
+        change_id (str): The version returned. Pass latest_change_id as expected_change_id when updating; without
+            version_id the two are the same.
         definition (AgentDefinitionResponseDefinition): The agent definition containing name, description, tags, and
             step workflow tree. Step types include prompt_call, retrieval, regex_replace, evaluate_step, extract_data,
             extract_content, add_chat_turn, load_chat_history, add_memory, search_memory, load_memory, send_email,
             webhook_call, call_agent, write_metadata, write_content_attachment, load_content_attachment, load_content, text,
             for_each, if_else, switch, parallel, and others.
         schema_version (str): Agent schema version.
+        latest_change_id (None | str | Unset): The newest version: the one an update is based on.
+        live_change_id (None | str | Unset): The version that runs when a caller names none.
+        run_settings (None | RunSettingsResponse | Unset): The settings this version runs with: its trigger input,
+            metadata, declared keys and attachments, Slack form and reply settings, and model upgrade settings.
         warnings (list[AgentDefinitionResponseWarningsType0Item] | None | Unset): Validation warnings, if any. Each has
             `step_path`, `message` and `severity` (`info` or `warning`).
     """
@@ -38,15 +44,40 @@ class AgentDefinitionResponse:
     change_id: str
     definition: AgentDefinitionResponseDefinition
     schema_version: str
+    latest_change_id: None | str | Unset = UNSET
+    live_change_id: None | str | Unset = UNSET
+    run_settings: None | RunSettingsResponse | Unset = UNSET
     warnings: list[AgentDefinitionResponseWarningsType0Item] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.run_settings_response import RunSettingsResponse
+
         change_id = self.change_id
 
         definition = self.definition.to_dict()
 
         schema_version = self.schema_version
+
+        latest_change_id: None | str | Unset
+        if isinstance(self.latest_change_id, Unset):
+            latest_change_id = UNSET
+        else:
+            latest_change_id = self.latest_change_id
+
+        live_change_id: None | str | Unset
+        if isinstance(self.live_change_id, Unset):
+            live_change_id = UNSET
+        else:
+            live_change_id = self.live_change_id
+
+        run_settings: dict[str, Any] | None | Unset
+        if isinstance(self.run_settings, Unset):
+            run_settings = UNSET
+        elif isinstance(self.run_settings, RunSettingsResponse):
+            run_settings = self.run_settings.to_dict()
+        else:
+            run_settings = self.run_settings
 
         warnings: list[dict[str, Any]] | None | Unset
         if isinstance(self.warnings, Unset):
@@ -69,6 +100,12 @@ class AgentDefinitionResponse:
                 "schema_version": schema_version,
             }
         )
+        if latest_change_id is not UNSET:
+            field_dict["latest_change_id"] = latest_change_id
+        if live_change_id is not UNSET:
+            field_dict["live_change_id"] = live_change_id
+        if run_settings is not UNSET:
+            field_dict["run_settings"] = run_settings
         if warnings is not UNSET:
             field_dict["warnings"] = warnings
 
@@ -82,6 +119,7 @@ class AgentDefinitionResponse:
         from ..models.agent_definition_response_warnings_type_0_item import (
             AgentDefinitionResponseWarningsType0Item,
         )
+        from ..models.run_settings_response import RunSettingsResponse
 
         d = dict(src_dict)
         change_id = d.pop("change_id")
@@ -89,6 +127,41 @@ class AgentDefinitionResponse:
         definition = AgentDefinitionResponseDefinition.from_dict(d.pop("definition"))
 
         schema_version = d.pop("schema_version")
+
+        def _parse_latest_change_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        latest_change_id = _parse_latest_change_id(d.pop("latest_change_id", UNSET))
+
+        def _parse_live_change_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        live_change_id = _parse_live_change_id(d.pop("live_change_id", UNSET))
+
+        def _parse_run_settings(data: object) -> None | RunSettingsResponse | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                run_settings_type_0 = RunSettingsResponse.from_dict(data)
+
+                return run_settings_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | RunSettingsResponse | Unset, data)
+
+        run_settings = _parse_run_settings(d.pop("run_settings", UNSET))
 
         def _parse_warnings(
             data: object,
@@ -124,6 +197,9 @@ class AgentDefinitionResponse:
             change_id=change_id,
             definition=definition,
             schema_version=schema_version,
+            latest_change_id=latest_change_id,
+            live_change_id=live_change_id,
+            run_settings=run_settings,
             warnings=warnings,
         )
 

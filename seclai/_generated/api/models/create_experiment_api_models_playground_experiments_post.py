@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from uuid import UUID
 
 import httpx
@@ -41,16 +41,30 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError | None:
+) -> (
+    Any
+    | CreateExperimentResponse
+    | HTTPValidationError
+    | ServiceUnavailableError
+    | None
+):
     if response.status_code == 200:
         response_200 = CreateExperimentResponse.from_dict(response.json())
 
         return response_200
 
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
     if response.status_code == 422:
         response_422 = HTTPValidationError.from_dict(response.json())
 
         return response_422
+
+    if response.status_code == 429:
+        response_429 = cast(Any, None)
+        return response_429
 
     if response.status_code == 503:
         response_503 = ServiceUnavailableError.from_dict(response.json())
@@ -65,7 +79,9 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError]:
+) -> Response[
+    Any | CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError
+]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -80,7 +96,9 @@ def sync_detailed(
     body: PlaygroundCreateRequest,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
-) -> Response[CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError]:
+) -> Response[
+    Any | CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError
+]:
     """Create Experiment
 
      Create and schedule a model playground experiment.
@@ -92,6 +110,25 @@ def sync_detailed(
     - Requires `X-API-Key` header or OAuth Bearer token.
     - When the credential is bound to a user, the experiment belongs to that user; only that user or an
     account-scoped key can cancel or delete it.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
+
+    Limits:
+    - An account and the organizations it pays for may have 10 experiments pending or running at once (3
+    on a trial). Past that, the request is refused with 429 and error code `experiment_limit_reached`,
+    carrying `limit` and `running`. A canceled experiment counts until its task finishes or its worker
+    is found stopped.
+    - The compared models start only when the account's credits cover their combined estimated cost and
+    the plan's hourly and daily prompt-call limits allow them; otherwise each fails with the reason as
+    its `error`. The evaluator is checked separately: if it is refused, the evaluation's `summary` gives
+    the reason and `rankings` is empty.
+    - On a trial, a chat model whose output limit is above 4,096 tokens is limited to 4,096, including
+    any limit a `json_template` sets; a model result cut off there carries a `notice`.
+    - A `json_template` may hold only the keys the model's payload schema lists, in every object whose
+    keys the schema lists; another key is refused with 422. Before the call, every output limit it
+    names, and `max_tokens`, is set to the lowest positive limit it sets, at most the call's cap; answer
+    counts (`n`, `candidate_count`, `candidateCount`) become 1 and an Anthropic thinking budget falls
+    below that limit.
 
     Args:
         x_account_id (UUID | Unset):
@@ -103,7 +140,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError]
+        Response[Any | CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError]
     """
 
     kwargs = _get_kwargs(
@@ -125,7 +162,13 @@ def sync(
     body: PlaygroundCreateRequest,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
-) -> CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError | None:
+) -> (
+    Any
+    | CreateExperimentResponse
+    | HTTPValidationError
+    | ServiceUnavailableError
+    | None
+):
     """Create Experiment
 
      Create and schedule a model playground experiment.
@@ -137,6 +180,25 @@ def sync(
     - Requires `X-API-Key` header or OAuth Bearer token.
     - When the credential is bound to a user, the experiment belongs to that user; only that user or an
     account-scoped key can cancel or delete it.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
+
+    Limits:
+    - An account and the organizations it pays for may have 10 experiments pending or running at once (3
+    on a trial). Past that, the request is refused with 429 and error code `experiment_limit_reached`,
+    carrying `limit` and `running`. A canceled experiment counts until its task finishes or its worker
+    is found stopped.
+    - The compared models start only when the account's credits cover their combined estimated cost and
+    the plan's hourly and daily prompt-call limits allow them; otherwise each fails with the reason as
+    its `error`. The evaluator is checked separately: if it is refused, the evaluation's `summary` gives
+    the reason and `rankings` is empty.
+    - On a trial, a chat model whose output limit is above 4,096 tokens is limited to 4,096, including
+    any limit a `json_template` sets; a model result cut off there carries a `notice`.
+    - A `json_template` may hold only the keys the model's payload schema lists, in every object whose
+    keys the schema lists; another key is refused with 422. Before the call, every output limit it
+    names, and `max_tokens`, is set to the lowest positive limit it sets, at most the call's cap; answer
+    counts (`n`, `candidate_count`, `candidateCount`) become 1 and an Anthropic thinking budget falls
+    below that limit.
 
     Args:
         x_account_id (UUID | Unset):
@@ -148,7 +210,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError
+        Any | CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError
     """
 
     return sync_detailed(
@@ -165,7 +227,9 @@ async def asyncio_detailed(
     body: PlaygroundCreateRequest,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
-) -> Response[CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError]:
+) -> Response[
+    Any | CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError
+]:
     """Create Experiment
 
      Create and schedule a model playground experiment.
@@ -177,6 +241,25 @@ async def asyncio_detailed(
     - Requires `X-API-Key` header or OAuth Bearer token.
     - When the credential is bound to a user, the experiment belongs to that user; only that user or an
     account-scoped key can cancel or delete it.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
+
+    Limits:
+    - An account and the organizations it pays for may have 10 experiments pending or running at once (3
+    on a trial). Past that, the request is refused with 429 and error code `experiment_limit_reached`,
+    carrying `limit` and `running`. A canceled experiment counts until its task finishes or its worker
+    is found stopped.
+    - The compared models start only when the account's credits cover their combined estimated cost and
+    the plan's hourly and daily prompt-call limits allow them; otherwise each fails with the reason as
+    its `error`. The evaluator is checked separately: if it is refused, the evaluation's `summary` gives
+    the reason and `rankings` is empty.
+    - On a trial, a chat model whose output limit is above 4,096 tokens is limited to 4,096, including
+    any limit a `json_template` sets; a model result cut off there carries a `notice`.
+    - A `json_template` may hold only the keys the model's payload schema lists, in every object whose
+    keys the schema lists; another key is refused with 422. Before the call, every output limit it
+    names, and `max_tokens`, is set to the lowest positive limit it sets, at most the call's cap; answer
+    counts (`n`, `candidate_count`, `candidateCount`) become 1 and an Anthropic thinking budget falls
+    below that limit.
 
     Args:
         x_account_id (UUID | Unset):
@@ -188,7 +271,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError]
+        Response[Any | CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError]
     """
 
     kwargs = _get_kwargs(
@@ -208,7 +291,13 @@ async def asyncio(
     body: PlaygroundCreateRequest,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
-) -> CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError | None:
+) -> (
+    Any
+    | CreateExperimentResponse
+    | HTTPValidationError
+    | ServiceUnavailableError
+    | None
+):
     """Create Experiment
 
      Create and schedule a model playground experiment.
@@ -220,6 +309,25 @@ async def asyncio(
     - Requires `X-API-Key` header or OAuth Bearer token.
     - When the credential is bound to a user, the experiment belongs to that user; only that user or an
     account-scoped key can cancel or delete it.
+    - A key bound to a user must belong to an owner or administrator of the account; a member's key is
+    refused with 403 `permission_denied`.
+
+    Limits:
+    - An account and the organizations it pays for may have 10 experiments pending or running at once (3
+    on a trial). Past that, the request is refused with 429 and error code `experiment_limit_reached`,
+    carrying `limit` and `running`. A canceled experiment counts until its task finishes or its worker
+    is found stopped.
+    - The compared models start only when the account's credits cover their combined estimated cost and
+    the plan's hourly and daily prompt-call limits allow them; otherwise each fails with the reason as
+    its `error`. The evaluator is checked separately: if it is refused, the evaluation's `summary` gives
+    the reason and `rankings` is empty.
+    - On a trial, a chat model whose output limit is above 4,096 tokens is limited to 4,096, including
+    any limit a `json_template` sets; a model result cut off there carries a `notice`.
+    - A `json_template` may hold only the keys the model's payload schema lists, in every object whose
+    keys the schema lists; another key is refused with 422. Before the call, every output limit it
+    names, and `max_tokens`, is set to the lowest positive limit it sets, at most the call's cap; answer
+    counts (`n`, `candidate_count`, `candidateCount`) become 1 and an Anthropic thinking budget falls
+    below that limit.
 
     Args:
         x_account_id (UUID | Unset):
@@ -231,7 +339,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError
+        Any | CreateExperimentResponse | HTTPValidationError | ServiceUnavailableError
     """
 
     return (

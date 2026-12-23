@@ -88,7 +88,7 @@ def sync_detailed(
 
      Delete an export job and remove the associated file from S3.  This is a soft-delete: the database
     record is retained for audit purposes but the backing file is permanently removed.  On an
-    organization account, a key bound to a user must belong to an owner or administrator; a viewer's key
+    organization account, a key bound to a user must belong to an owner or administrator; a member's key
     is refused with 403 `permission_denied`. Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -131,7 +131,7 @@ def sync(
 
      Delete an export job and remove the associated file from S3.  This is a soft-delete: the database
     record is retained for audit purposes but the backing file is permanently removed.  On an
-    organization account, a key bound to a user must belong to an owner or administrator; a viewer's key
+    organization account, a key bound to a user must belong to an owner or administrator; a member's key
     is refused with 403 `permission_denied`. Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -169,7 +169,7 @@ async def asyncio_detailed(
 
      Delete an export job and remove the associated file from S3.  This is a soft-delete: the database
     record is retained for audit purposes but the backing file is permanently removed.  On an
-    organization account, a key bound to a user must belong to an owner or administrator; a viewer's key
+    organization account, a key bound to a user must belong to an owner or administrator; a member's key
     is refused with 403 `permission_denied`. Personal accounts and account-scoped keys are unaffected.
 
     Args:
@@ -210,7 +210,7 @@ async def asyncio(
 
      Delete an export job and remove the associated file from S3.  This is a soft-delete: the database
     record is retained for audit purposes but the backing file is permanently removed.  On an
-    organization account, a key bound to a user must belong to an owner or administrator; a viewer's key
+    organization account, a key bound to a user must belong to an owner or administrator; a member's key
     is refused with 403 `permission_denied`. Personal accounts and account-scoped keys are unaffected.
 
     Args:

@@ -22,6 +22,7 @@ def _get_kwargs(
     time_to: None | str | Unset = UNSET,
     page: int | Unset = 1,
     limit: int | Unset = 20,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -60,6 +61,15 @@ def _get_kwargs(
     params["page"] = page
 
     params["limit"] = limit
+
+    json_version_id: None | str | Unset
+    if isinstance(version_id, Unset):
+        json_version_id = UNSET
+    elif isinstance(version_id, UUID):
+        json_version_id = str(version_id)
+    else:
+        json_version_id = version_id
+    params["version_id"] = json_version_id
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -124,6 +134,7 @@ def sync_detailed(
     time_to: None | str | Unset = UNSET,
     page: int | Unset = 1,
     limit: int | Unset = 20,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> Response[
@@ -145,6 +156,7 @@ def sync_detailed(
         time_to (None | str | Unset):
         page (int | Unset):  Default: 1.
         limit (int | Unset):  Default: 20.
+        version_id (None | Unset | UUID): Only rows from runs that started on this version
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -164,6 +176,7 @@ def sync_detailed(
         time_to=time_to,
         page=page,
         limit=limit,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     )
@@ -185,6 +198,7 @@ def sync(
     time_to: None | str | Unset = UNSET,
     page: int | Unset = 1,
     limit: int | Unset = 20,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> (
@@ -206,6 +220,7 @@ def sync(
         time_to (None | str | Unset):
         page (int | Unset):  Default: 1.
         limit (int | Unset):  Default: 20.
+        version_id (None | Unset | UUID): Only rows from runs that started on this version
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -226,6 +241,7 @@ def sync(
         time_to=time_to,
         page=page,
         limit=limit,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     ).parsed
@@ -241,6 +257,7 @@ async def asyncio_detailed(
     time_to: None | str | Unset = UNSET,
     page: int | Unset = 1,
     limit: int | Unset = 20,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> Response[
@@ -262,6 +279,7 @@ async def asyncio_detailed(
         time_to (None | str | Unset):
         page (int | Unset):  Default: 1.
         limit (int | Unset):  Default: 20.
+        version_id (None | Unset | UUID): Only rows from runs that started on this version
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -281,6 +299,7 @@ async def asyncio_detailed(
         time_to=time_to,
         page=page,
         limit=limit,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     )
@@ -300,6 +319,7 @@ async def asyncio(
     time_to: None | str | Unset = UNSET,
     page: int | Unset = 1,
     limit: int | Unset = 20,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> (
@@ -321,6 +341,7 @@ async def asyncio(
         time_to (None | str | Unset):
         page (int | Unset):  Default: 1.
         limit (int | Unset):  Default: 20.
+        version_id (None | Unset | UUID): Only rows from runs that started on this version
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -342,6 +363,7 @@ async def asyncio(
             time_to=time_to,
             page=page,
             limit=limit,
+            version_id=version_id,
             x_account_id=x_account_id,
             seclai_version=seclai_version,
         )

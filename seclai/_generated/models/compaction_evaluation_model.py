@@ -15,8 +15,9 @@ class CompactionEvaluationModel:
 
     Attributes:
         reasoning (str): Explanation of the evaluation.
-        score (int): Quality score from 1 to 5.
-        verdict (str): 'pass' or 'fail'.
+        score (int): Quality score from 1 to 5; 0 when not_evaluated.
+        verdict (str): 'pass', 'fail', or 'not_evaluated' when a call it needed was refused or the model provider's
+            content filter blocked its reply.
     """
 
     reasoning: str

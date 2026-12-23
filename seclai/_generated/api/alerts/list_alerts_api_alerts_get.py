@@ -22,6 +22,7 @@ def _get_kwargs(
     source_connection_id: None | str | Unset = UNSET,
     time_from: datetime.datetime | None | Unset = UNSET,
     time_to: datetime.datetime | None | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -76,6 +77,15 @@ def _get_kwargs(
     else:
         json_time_to = time_to
     params["time_to"] = json_time_to
+
+    json_version_id: None | str | Unset
+    if isinstance(version_id, Unset):
+        json_version_id = UNSET
+    elif isinstance(version_id, UUID):
+        json_version_id = str(version_id)
+    else:
+        json_version_id = version_id
+    params["version_id"] = json_version_id
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -134,6 +144,7 @@ def sync_detailed(
     source_connection_id: None | str | Unset = UNSET,
     time_from: datetime.datetime | None | Unset = UNSET,
     time_to: datetime.datetime | None | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> Response[AlertListResponse | HTTPValidationError | ServiceUnavailableError]:
@@ -158,6 +169,9 @@ def sync_detailed(
         source_connection_id (None | str | Unset): Filter by source connection ID
         time_from (datetime.datetime | None | Unset): From (ISO 8601)
         time_to (datetime.datetime | None | Unset): To (ISO 8601)
+        version_id (None | Unset | UUID): Only alerts about one run that started on this agent
+            version, and consecutive-failure, error-rate and run-burst alerts that count only its
+            runs. Some of the latter were not emailed and are left out of the unfiltered list
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -177,6 +191,7 @@ def sync_detailed(
         source_connection_id=source_connection_id,
         time_from=time_from,
         time_to=time_to,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     )
@@ -198,6 +213,7 @@ def sync(
     source_connection_id: None | str | Unset = UNSET,
     time_from: datetime.datetime | None | Unset = UNSET,
     time_to: datetime.datetime | None | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> AlertListResponse | HTTPValidationError | ServiceUnavailableError | None:
@@ -222,6 +238,9 @@ def sync(
         source_connection_id (None | str | Unset): Filter by source connection ID
         time_from (datetime.datetime | None | Unset): From (ISO 8601)
         time_to (datetime.datetime | None | Unset): To (ISO 8601)
+        version_id (None | Unset | UUID): Only alerts about one run that started on this agent
+            version, and consecutive-failure, error-rate and run-burst alerts that count only its
+            runs. Some of the latter were not emailed and are left out of the unfiltered list
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -242,6 +261,7 @@ def sync(
         source_connection_id=source_connection_id,
         time_from=time_from,
         time_to=time_to,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     ).parsed
@@ -257,6 +277,7 @@ async def asyncio_detailed(
     source_connection_id: None | str | Unset = UNSET,
     time_from: datetime.datetime | None | Unset = UNSET,
     time_to: datetime.datetime | None | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> Response[AlertListResponse | HTTPValidationError | ServiceUnavailableError]:
@@ -281,6 +302,9 @@ async def asyncio_detailed(
         source_connection_id (None | str | Unset): Filter by source connection ID
         time_from (datetime.datetime | None | Unset): From (ISO 8601)
         time_to (datetime.datetime | None | Unset): To (ISO 8601)
+        version_id (None | Unset | UUID): Only alerts about one run that started on this agent
+            version, and consecutive-failure, error-rate and run-burst alerts that count only its
+            runs. Some of the latter were not emailed and are left out of the unfiltered list
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -300,6 +324,7 @@ async def asyncio_detailed(
         source_connection_id=source_connection_id,
         time_from=time_from,
         time_to=time_to,
+        version_id=version_id,
         x_account_id=x_account_id,
         seclai_version=seclai_version,
     )
@@ -319,6 +344,7 @@ async def asyncio(
     source_connection_id: None | str | Unset = UNSET,
     time_from: datetime.datetime | None | Unset = UNSET,
     time_to: datetime.datetime | None | Unset = UNSET,
+    version_id: None | Unset | UUID = UNSET,
     x_account_id: UUID | Unset = UNSET,
     seclai_version: str | Unset = UNSET,
 ) -> AlertListResponse | HTTPValidationError | ServiceUnavailableError | None:
@@ -343,6 +369,9 @@ async def asyncio(
         source_connection_id (None | str | Unset): Filter by source connection ID
         time_from (datetime.datetime | None | Unset): From (ISO 8601)
         time_to (datetime.datetime | None | Unset): To (ISO 8601)
+        version_id (None | Unset | UUID): Only alerts about one run that started on this agent
+            version, and consecutive-failure, error-rate and run-burst alerts that count only its
+            runs. Some of the latter were not emailed and are left out of the unfiltered list
         x_account_id (UUID | Unset):
         seclai_version (str | Unset):
 
@@ -364,6 +393,7 @@ async def asyncio(
             source_connection_id=source_connection_id,
             time_from=time_from,
             time_to=time_to,
+            version_id=version_id,
             x_account_id=x_account_id,
             seclai_version=seclai_version,
         )
